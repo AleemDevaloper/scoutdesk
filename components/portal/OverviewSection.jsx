@@ -8,12 +8,12 @@ import { apiRequest } from '../../lib/api';
 import { compactNumber, daysLeft, formatInterval, formatDate, statusTone, titleCase } from './shared';
 
 const QUICK_LINKS = [
+  { id: 'licenses', label: 'Licences', icon: 'key', text: 'See licence status, limits and expiry dates.' },
   { id: 'devices', label: 'Devices', icon: 'monitor', text: 'See activated PCs and deactivate lost or replaced devices.' },
   { id: 'downloads', label: 'Downloads', icon: 'download', text: 'Get the latest approved Windows installer and verify its checksum.' },
-  { id: 'api', label: 'AI assignment', icon: 'sparkles', text: 'Review the AI provider, models and monthly allowance assigned to you.' },
-  { id: 'billing', label: 'Billing', icon: 'card', text: 'Renew, switch plans or complete a pending transfer.' },
-  { id: 'invoices', label: 'Invoices', icon: 'fileText', text: 'Download-ready invoice history with payment references.' },
-  { id: 'support', label: 'Support', icon: 'lifeBuoy', text: 'Open a ticket and read replies from the Scoutdesk team.' },
+  { id: 'support', label: 'Chat support', icon: 'message', text: 'Chat directly with the Scoutdesk team and read their replies.' },
+  { id: 'subscription', label: 'Subscription', icon: 'card', text: 'Compare plans, start a guided demo or manage your billing term.' },
+  { id: 'security', label: 'Security', icon: 'shield', text: 'Review your profile, active sessions and recent account activity.' },
 ];
 
 export default function OverviewSection({ orgData, canManage, refreshOrg, setTab, me, flash, onUnauthorized, showKey }) {
@@ -145,8 +145,8 @@ export default function OverviewSection({ orgData, canManage, refreshOrg, setTab
               </dl>
               {subscription.grace_ends_at ? <Notice tone="warn">Your subscription is in its grace period until {formatDate(subscription.grace_ends_at, { time: true })}.</Notice> : null}
               <div className="dash-card-actions">
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => setTab('billing')}>Renew or change plan</button>
-                {canManage ? <button type="button" className="btn btn-secondary btn-sm" onClick={() => setTab('invoices')}>View invoices</button> : null}
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => setTab('subscription')}>Manage subscription</button>
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setTab('support')}>Chat with support</button>
               </div>
             </>
           ) : (

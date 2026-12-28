@@ -457,7 +457,7 @@ export default function SubscriptionSection({ orgId, orgData, canManage, onUnaut
           <div className="admin-form portal-checkout-result">
             {resultType === 'manual' ? (
               <>
-                <Notice tone="info">Your subscription stays <b>pending</b> until our finance team verifies the transfer. You can track it under Billing → Pending payments.</Notice>
+                <Notice tone="info">Your subscription stays <b>pending</b> until our finance team verifies the transfer. You can track its status in the subscriptions list below → Pending payments.</Notice>
                 <dl className="dash-dl">
                   <div><dt>Transfer reference</dt><dd><code className="inline-code">{checkoutResult.checkout.reference}</code></dd></div>
                   <div><dt>Amount</dt><dd>{money(checkoutResult.checkout.amount_minor, checkoutResult.checkout.currency)}</dd></div>

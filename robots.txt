@@ -1,0 +1,8 @@
+User-Agent: *
+Allow: /
+Disallow: /scoutdesk/portal
+Disallow: /scoutdesk/superadmin
+Disallow: /scoutdesk/api/
+
+Host: https://scoutdesk.app
+Sitemap: https://scoutdesk.app/sitemap.xml

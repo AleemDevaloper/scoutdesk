@@ -1,4 +1,8 @@
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || 'https://scoutdesk.app').replace(/\/+$/, '');
+// Static exports are emitted with trailing slashes (`/pricing/`), so list those exact URLs.
+const TRAILING_SLASH = process.env.NEXT_OUTPUT === 'export';
+
+export const dynamic = 'force-static';
 
 const PAGES = [
   ['', '1.0', 'weekly'],
@@ -19,7 +23,7 @@ const PAGES = [
 
 export default function sitemap() {
   return PAGES.map(([path, priority, changeFrequency]) => ({
-    url: `${SITE}${path || '/'}`,
+    url: path ? `${SITE}${path}${TRAILING_SLASH ? '/' : ''}` : `${SITE}/`,
     lastModified: new Date(),
     changeFrequency,
     priority: Number(priority),

@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import Brand from './Brand';
 import { Icon } from './icons';
 import { Field, KeyReveal, Notice, PageSpinner } from './ui';
-import { apiRequest, clearSession, getAccessToken, logoutSession, setSession } from '../lib/api';
+import { apiRequest, clearSession, getAccessToken, logoutSession, setSession, STATIC_PREVIEW } from '../lib/api';
 import { FALLBACK_PLANS, PLAN_COPY } from '../lib/content';
 import { initials, titleCase } from '../lib/format';
 import { usePortalResource } from './portal/shared';
@@ -17,12 +17,7 @@ import SubscriptionSection from './portal/SubscriptionSection';
 import LicensesSection from './portal/LicensesSection';
 import DevicesSection from './portal/DevicesSection';
 import DownloadsSection from './portal/DownloadsSection';
-import UsageSection from './portal/UsageSection';
-import ApiAssignmentSection from './portal/ApiAssignmentSection';
-import BillingSection from './portal/BillingSection';
-import InvoicesSection from './portal/InvoicesSection';
-import NotificationsSection from './portal/NotificationsSection';
-import SupportSection from './portal/SupportSection';
+import ChatSupportSection from './portal/ChatSupportSection';
 import SecuritySection from './portal/SecuritySection';
 
 const INVITE_KEY = 'sd_pending_invite';
@@ -351,12 +346,7 @@ const NAV = [
   { id: 'licenses', label: 'Licenses', icon: 'key' },
   { id: 'devices', label: 'Devices', icon: 'monitor' },
   { id: 'downloads', label: 'Downloads', icon: 'download' },
-  { id: 'usage', label: 'Usage', icon: 'barChart' },
-  { id: 'api', label: 'API assignment', icon: 'sparkles' },
-  { id: 'billing', label: 'Billing', icon: 'card' },
-  { id: 'invoices', label: 'Invoices', icon: 'fileText' },
-  { id: 'notifications', label: 'Notifications', icon: 'inbox' },
-  { id: 'support', label: 'Support', icon: 'lifeBuoy' },
+  { id: 'support', label: 'Chat support', icon: 'message' },
   { id: 'security', label: 'Security', icon: 'shield' },
 ];
 
@@ -418,16 +408,29 @@ function PortalDashboard({ me, onSignOut, onRefreshMe }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  // Unread notification badge for the sidebar.
-  const refreshUnread = useCallback(async () => {
-    if (!orgId) return;
-    try {
-      const result = await apiRequest('/portal/notifications', { organizationId: orgId });
-      if (mounted.current) setUnread(Number(result?.unread || 0));
-    } catch { /* badge is best-effort; the Notifications section surfaces real errors */ }
-  }, [orgId]);
+  // Unread support-chat badge for the sidebar, refreshed with the organisation summary and chat reads.
+  useEffect(() => {
+    if (orgData?.counts) setUnread(Number(orgData.counts.support_unread || 0));
+  }, [orgData?.counts?.support_unread, orgData?.organization?.id]);
 
-  useEffect(() => { refreshUnread(); }, [refreshUnread, orgData?.organization?.id]);
+  // While the customer is on another portal tab, poll the unread counter so new replies from
+  // Scoutdesk Support show up on the Chat support nav item without a page refresh.
+  useEffect(() => {
+    if (!orgId || tab === 'support') return undefined;
+    let cancelled = false;
+    let timer = null;
+    async function check() {
+      try {
+        const result = await apiRequest('/portal/support/chat', { organizationId: orgId });
+        if (!cancelled) setUnread(Number(result?.data?.unread || 0));
+      } catch (err) {
+        if (err?.status === 401) { onSignOut({ silent: true }); return; }
+      }
+      if (!cancelled) timer = window.setTimeout(check, 20000);
+    }
+    check();
+    return () => { cancelled = true; if (timer) window.clearTimeout(timer); };
+  }, [orgId, tab, onSignOut]);
 
   // Hosted checkout return: ask the server to verify with the provider. A browser redirect alone never settles.
   useEffect(() => {
@@ -436,7 +439,7 @@ function PortalDashboard({ me, onSignOut, onRefreshMe }) {
     const paymentId = params.get('payment_id');
     if (!paymentId) return;
     paymentChecked.current = true;
-    setTabState('billing');
+    setTabState('subscription');
     (async () => {
       setPaymentCheck({ status: 'checking' });
       try {
@@ -455,7 +458,7 @@ function PortalDashboard({ me, onSignOut, onRefreshMe }) {
         try {
           const next = new URLSearchParams(window.location.search);
           next.delete('payment_id');
-          next.set('tab', 'billing');
+          next.set('tab', 'subscription');
           window.history.replaceState(null, '', `${window.location.pathname}?${next.toString()}`);
         } catch { /* ignore */ }
       }
@@ -545,15 +548,15 @@ function PortalDashboard({ me, onSignOut, onRefreshMe }) {
             {NAV.map((item) => (
               <button key={item.id} type="button" className={`dash-nav-item ${tab === item.id ? 'is-active' : ''}`} onClick={() => setTab(item.id)} aria-current={tab === item.id ? 'page' : undefined}>
                 <Icon name={item.icon} size={18} /> <span>{item.label}</span>
-                {item.id === 'notifications' && unread > 0 ? <em>{unread}</em> : null}
+                {item.id === 'support' && unread > 0 ? <em>{unread}</em> : null}
               </button>
             ))}
           </nav>
           <div className="dash-side-help">
             <span className="icon-tile soft"><Icon name="lifeBuoy" size={19} /></span>
             <b>Need a hand?</b>
-            <p>Questions about activation, billing or your plan? Open a ticket from the Support section.</p>
-            <button type="button" className="link-btn text-link" onClick={() => setTab('support')}>Go to support <Icon name="arrow" size={14} /></button>
+            <p>Questions about activation, billing or your plan? Chat directly with our team from Chat support.</p>
+            <button type="button" className="link-btn text-link" onClick={() => setTab('support')}>Open chat <Icon name="arrow" size={14} /></button>
           </div>
         </aside>
 
@@ -590,12 +593,7 @@ function PortalDashboard({ me, onSignOut, onRefreshMe }) {
           {orgData && tab === 'licenses' ? <LicensesSection {...common} setTab={setTab} /> : null}
           {orgData && tab === 'devices' ? <DevicesSection {...common} canManage={canManage} /> : null}
           {orgData && tab === 'downloads' ? <DownloadsSection {...common} /> : null}
-          {orgData && tab === 'usage' ? <UsageSection {...common} /> : null}
-          {orgData && tab === 'api' ? <ApiAssignmentSection {...common} setTab={setTab} /> : null}
-          {orgData && tab === 'billing' ? <BillingSection {...common} canManage={canManage} setTab={setTab} /> : null}
-          {orgData && tab === 'invoices' ? <InvoicesSection {...common} setTab={setTab} /> : null}
-          {orgData && tab === 'notifications' ? <NotificationsSection {...common} onUnreadChange={setUnread} setTab={setTab} /> : null}
-          {orgData && tab === 'support' ? <SupportSection {...common} /> : null}
+          {orgData && tab === 'support' ? <ChatSupportSection {...common} onUnreadChange={setUnread} /> : null}
           {orgData && tab === 'security' ? <SecuritySection {...common} me={me} onSignOut={onSignOut} setTab={setTab} /> : null}
         </div>
       </div>
@@ -637,6 +635,7 @@ export default function PortalApp() {
     if (plan) setSelectedPlan(plan);
     if (reset) { setResetToken(reset); setMode('reset'); if (email) setLoginEmail(email); }
     else if (modeParam === 'register') setMode('register');
+    else if (modeParam === 'forgot') setMode('forgot');
     if (params.get('verified') === '1') setVerified(true);
   }, [params]);
 
@@ -693,6 +692,25 @@ export default function PortalApp() {
 
   async function refreshMe() {
     try { const profile = await apiRequest('/me'); setMe(profile); } catch { /* keep current profile */ }
+  }
+
+  if (STATIC_PREVIEW) {
+    return (
+      <AuthShell>
+        <div className="auth-card">
+          <div className="auth-card-head">
+            <span className="eyebrow">Static website preview</span>
+            <h2>Portal sign-in is not connected here</h2>
+            <p>This copy of the Scoutdesk website is served as a static frontend. Product pages, pricing and the Windows download work here, but the customer portal needs the Scoutdesk account service, which is not connected to this preview.</p>
+          </div>
+          <Notice tone="info">Already using Scoutdesk on Windows? Open the customer portal from your own Scoutdesk installation, or download the app to get started.</Notice>
+          <div className="auth-preview-actions">
+            <Link href="/download" className="btn btn-primary btn-lg btn-block">Download for Windows <Icon name="arrow" size={17} /></Link>
+            <Link href="/" className="btn btn-secondary btn-lg btn-block">Back to website</Link>
+          </div>
+        </div>
+      </AuthShell>
+    );
   }
 
   if (booting) {

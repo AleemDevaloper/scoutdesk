@@ -13,16 +13,13 @@ import CustomersTab from './CustomersTab';
 import PlansTab from './PlansTab';
 import TrialsTab from './TrialsTab';
 import SubscriptionsTab from './SubscriptionsTab';
-import ProvidersTab from './ProvidersTab';
 import TeamTab from './TeamTab';
 import SettingsTab from './SettingsTab';
 import MessagesTab from './MessagesTab';
 import AuditTab from './AuditTab';
 import ReleasesTab from './ReleasesTab';
 import DevicesTab from './DevicesTab';
-import PaymentsTab from './PaymentsTab';
-import UsageTab from './UsageTab';
-import SupportTab from './SupportTab';
+import SupportChatTab from './SupportChatTab';
 
 export const CONSOLE_TABS = [
   { id: 'overview', label: 'Overview', icon: 'grid', group: 'Commercial', visible: (can) => can('customers.read') },
@@ -31,19 +28,16 @@ export const CONSOLE_TABS = [
   { id: 'plans', label: 'Plans & prices', icon: 'card', group: 'Commercial', visible: (can) => can('plans.manage') },
   { id: 'trials', label: 'Trials', icon: 'sparkles', group: 'Commercial', visible: (can) => can('trials.manage') },
   { id: 'subscriptions', label: 'Subscriptions', icon: 'refresh', group: 'Commercial', visible: (can) => can('subscriptions.manage') || can('subscriptions.read') },
-  { id: 'payments', label: 'Payments & invoices', icon: 'card', group: 'Commercial', visible: (can) => can('payments.read') || can('payments.manage') || can('refunds.manage') || can('invoices.manage') },
   { id: 'devices', label: 'Devices', icon: 'monitor', group: 'Commercial', visible: (can) => can('devices.read') || can('devices.manage') },
-  { id: 'providers', label: 'API vault & routing', icon: 'lock', group: 'AI & software', visible: (can) => can('providers.manage') },
-  { id: 'usage', label: 'AI usage', icon: 'barChart', group: 'AI & software', visible: (can) => can('usage.read') },
-  { id: 'releases', label: 'Software releases', icon: 'download', group: 'AI & software', visible: (can) => can('releases.manage') },
-  { id: 'support', label: 'Support & notices', icon: 'lifeBuoy', group: 'AI & software', visible: (can) => can('support.manage') },
+  { id: 'releases', label: 'Software releases', icon: 'download', group: 'Platform', visible: (can) => can('releases.manage') },
+  { id: 'support', label: 'Chat support', icon: 'message', group: 'Platform', visible: (can) => can('support.manage') },
   { id: 'team', label: 'Team & roles', icon: 'shield', group: 'Governance', visible: (can) => can('admins.manage') },
   { id: 'settings', label: 'Settings', icon: 'settings', group: 'Governance', visible: (can) => can('settings.manage') },
   { id: 'messages', label: 'Messages', icon: 'mail', group: 'Governance', visible: (can) => can('settings.manage') },
   { id: 'audit', label: 'Audit logs', icon: 'fileText', group: 'Governance', visible: (can) => can('audit.read') },
 ];
 
-const NAV_GROUPS = ['Commercial', 'AI & software', 'Governance'];
+const NAV_GROUPS = ['Commercial', 'Platform', 'Governance'];
 
 export default function AdminConsole({ me, onSignOut }) {
   const admin = me.admin;
@@ -52,6 +46,7 @@ export default function AdminConsole({ me, onSignOut }) {
   const [tab, setTab] = useState(visibleTabs[0]?.id || '');
   const [orgs, setOrgs] = useState([]);
   const [plans, setPlans] = useState([]);
+  const [chatUnread, setChatUnread] = useState(0);
   const [notice, setNotice] = useState(null);
   const [sharedError, setSharedError] = useState('');
   const noticeTimer = useRef(null);
@@ -94,6 +89,24 @@ export default function AdminConsole({ me, onSignOut }) {
     if (!visibleTabs.some((item) => item.id === tab)) setTab(visibleTabs[0]?.id || '');
   }, [tab, visibleTabs]);
 
+  // Unread support-chat badge while the administrator is working in another console tab.
+  useEffect(() => {
+    if (tab === 'support' || !can('support.manage')) return undefined;
+    let cancelled = false;
+    let timer = null;
+    async function check() {
+      try {
+        const result = await apiRequest('/admin/support/chat');
+        if (!cancelled) setChatUnread(Number(result?.data?.unread || 0));
+      } catch (err) {
+        if (err?.status === 401) onSignOut({ silent: true });
+      }
+      if (!cancelled) timer = window.setTimeout(check, 20000);
+    }
+    check();
+    return () => { cancelled = true; if (timer) window.clearTimeout(timer); };
+  }, [tab, can, onSignOut]);
+
   const activeTab = visibleTabs.find((item) => item.id === tab) || visibleTabs[0];
   const tabProps = { notify, onUnauthorized: () => onSignOut({ silent: true }), can };
 
@@ -135,6 +148,7 @@ export default function AdminConsole({ me, onSignOut }) {
                   {items.map((item) => (
                     <button key={item.id} type="button" className={`admin-nav-item ${tab === item.id ? 'is-active' : ''}`} onClick={() => setTab(item.id)} aria-current={tab === item.id ? 'page' : undefined}>
                       <Icon name={item.icon} size={17} /><span>{item.label}</span>
+                      {item.id === 'support' && chatUnread > 0 ? <em className="admin-nav-badge">{chatUnread}</em> : null}
                     </button>
                   ))}
                 </div>
@@ -152,6 +166,7 @@ export default function AdminConsole({ me, onSignOut }) {
             {visibleTabs.map((item) => (
               <button key={item.id} type="button" role="tab" aria-selected={tab === item.id} className={tab === item.id ? 'is-active' : ''} onClick={() => setTab(item.id)}>
                 <Icon name={item.icon} size={15} /> {item.label}
+                {item.id === 'support' && chatUnread > 0 ? <span className="admin-tab-badge">{chatUnread}</span> : null}
               </button>
             ))}
           </div>
@@ -177,12 +192,9 @@ export default function AdminConsole({ me, onSignOut }) {
           {tab === 'plans' && activeTab ? <PlansTab {...tabProps} refreshShared={refreshShared} /> : null}
           {tab === 'trials' && activeTab ? <TrialsTab {...tabProps} orgs={orgs} plans={plans} refreshShared={refreshShared} /> : null}
           {tab === 'subscriptions' && activeTab ? <SubscriptionsTab {...tabProps} orgs={orgs} plans={plans} /> : null}
-          {tab === 'providers' && activeTab ? <ProvidersTab {...tabProps} orgs={orgs} /> : null}
-          {tab === 'payments' && activeTab ? <PaymentsTab {...tabProps} orgs={orgs} /> : null}
           {tab === 'devices' && activeTab ? <DevicesTab {...tabProps} orgs={orgs} /> : null}
-          {tab === 'usage' && activeTab ? <UsageTab {...tabProps} /> : null}
           {tab === 'releases' && activeTab ? <ReleasesTab {...tabProps} /> : null}
-          {tab === 'support' && activeTab ? <SupportTab {...tabProps} orgs={orgs} /> : null}
+          {tab === 'support' && activeTab ? <SupportChatTab {...tabProps} onUnreadChange={setChatUnread} /> : null}
           {tab === 'team' && activeTab ? <TeamTab {...tabProps} me={me} /> : null}
           {tab === 'settings' && activeTab ? <SettingsTab {...tabProps} plans={plans} /> : null}
           {tab === 'messages' && activeTab ? <MessagesTab {...tabProps} /> : null}

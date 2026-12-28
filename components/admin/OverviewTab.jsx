@@ -74,7 +74,7 @@ export default function OverviewTab({ notify, onUnauthorized, can, setTab }) {
 
   return (
     <div className="admin-tab">
-      <TabHeader eyebrow="Command centre" title="Scoutdesk at a glance" subtitle={data?.generated_at ? `Live figures generated ${relativeTime(data.generated_at)}. Overview shows account and commercial metadata only.` : 'Licences, customers, subscriptions and provider configuration across Scoutdesk.'}>
+      <TabHeader eyebrow="Command centre" title="Scoutdesk at a glance" subtitle={data?.generated_at ? `Live figures generated ${relativeTime(data.generated_at)}. Overview shows account and commercial metadata only.` : 'Licences, customers, subscriptions and devices across Scoutdesk.'}>
         <button type="button" className="btn btn-secondary btn-sm" onClick={refresh} disabled={loading}><Icon name="refresh" size={15} /> {loading ? 'Refreshing…' : 'Refresh'}</button>
         {can('licenses.manage') ? <button type="button" className="btn btn-primary btn-sm" onClick={() => setTab('licenses')}><Icon name="plus" size={15} /> Issue licence</button> : null}
       </TabHeader>
@@ -90,8 +90,7 @@ export default function OverviewTab({ notify, onUnauthorized, can, setTab }) {
             <Kpi icon="refresh" tone="violet" label="Subscriptions" value={data.subscriptions.total} note={`${activeSubs} active, trialing or grace`} onClick={can('subscriptions.manage') ? () => setTab('subscriptions') : undefined} />
             <Kpi icon="trendUp" tone="green" label="MRR (active subscriptions)" value={mrrEntries.length ? mrrEntries.map(([currency, minor]) => money(minor, currency)).join(' + ') : money(0, 'USD')} note="Annual subscriptions divided by 12 · manual activation only" />
             <Kpi icon="sparkles" tone="amber" label="Guided demos" value={data.trials.active} note={`${data.trials.total} trial${data.trials.total === 1 ? '' : 's'} recorded`} onClick={can('trials.manage') ? () => setTab('trials') : undefined} />
-            <Kpi icon="monitor" tone="indigo" label="Devices" value={data.devices.active} note={`${data.devices.pending} pending registration`} />
-            <Kpi icon="lock" tone="teal" label="API credentials" value={data.providers.credentials_active} note={`${data.providers.enabled} enabled provider${data.providers.enabled === 1 ? '' : 's'} · ${data.providers.assignments_enabled} active assignment${data.providers.assignments_enabled === 1 ? '' : 's'}`} onClick={can('providers.manage') ? () => setTab('providers') : undefined} />
+            <Kpi icon="monitor" tone="indigo" label="Devices" value={data.devices.active} note={`${data.devices.pending} pending registration`} onClick={can('devices.read') ? () => setTab('devices') : undefined} />
             <Kpi icon="mail" tone="red" label="New messages" value={data.contact_messages_new} note={`${data.audit_events_24h} audit events in the last 24h`} onClick={can('settings.manage') ? () => setTab('messages') : undefined} />
           </div>
 

@@ -416,3 +416,18 @@
   .admin-row-actions .btn { flex: 0 0 auto; }
 }
 
+/* --------------------------------------------------------------------------
+   Support chat inbox (shared .schat-* layout lives in portal.css)
+   -------------------------------------------------------------------------- */
+.admin-schat-shell { height: clamp(520px, calc(100vh - 245px), 700px); }
+.admin-nav-item > span { flex: 1; min-width: 0; }
+.admin-nav-badge { flex-shrink: 0; margin-left: auto; min-width: 20px; padding: 1px 6px; border-radius: 999px; background: var(--indigo); color: #fff; font-size: .65rem; font-style: normal; font-weight: 700; text-align: center; }
+.admin-tab-badge { flex-shrink: 0; min-width: 18px; padding: 0 5px; border-radius: 999px; background: var(--indigo); color: #fff; font-size: .62rem; font-weight: 700; line-height: 1.55; text-align: center; }
+.admin-mobile-tabs button.is-active .admin-tab-badge { background: rgba(255, 255, 255, .24); color: #fff; }
+.admin-schat-head .schat-head-text small { white-space: normal; }
+.support-schat-panel .admin-tab-head > div:first-child { max-width: 780px; }
+@media (max-width: 640px) {
+  .admin-schat-head .schat-head-actions { padding-top: 2px; }
+  .admin-schat-head .schat-head-text small { white-space: normal; overflow: visible; }
+}
+

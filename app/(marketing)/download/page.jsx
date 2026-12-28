@@ -8,7 +8,9 @@ import { Icon } from '../../../components/icons';
 import { getLatestPublicRelease } from '../../../lib/release';
 import { RELEASE_NOTES } from '../../../lib/content';
 
-export const dynamic = 'force-dynamic';
+// Live servers read the latest approved release per request (the release lookup uses a
+// `no-store` fetch, which keeps this page dynamic). The static export (GitHub Pages) uses a
+// cached fetch and bakes the release metadata at build time.
 
 export const metadata = {
   title: 'Download Scoutdesk for Windows — Size, checksum, release notes and install guide',
