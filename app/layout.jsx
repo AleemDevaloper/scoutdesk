@@ -1,3 +1,6 @@
+import { Analytics } from '@vercel/analytics/next';
+import FloatingWidgets from '../components/FloatingWidgets';
+import { BASE_PATH } from '../lib/release';
 import './globals.css';
 import './styles/marketing.css';
 import './styles/pages.css';
@@ -5,6 +8,7 @@ import './styles/pages-2.css';
 import './styles/portal.css';
 import './styles/admin.css';
 import './styles/redesign.css';
+import './styles/widgets.css';
 
 export const metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
@@ -33,7 +37,7 @@ export const metadata = {
     description: 'Local-first sales workspace for Windows: CRM, WhatsApp inbox, grounded AI drafts and guardrailed campaigns.',
   },
   robots: { index: true, follow: true },
-  icons: { icon: '/icon.svg', shortcut: '/icon.svg', apple: '/icon.svg' },
+  icons: { icon: `${BASE_PATH}/icon.svg`, shortcut: `${BASE_PATH}/icon.svg`, apple: `${BASE_PATH}/icon.svg` },
 };
 
 export const viewport = {
@@ -49,6 +53,8 @@ export default function RootLayout({ children }) {
       <body>
         <a href="#main-content" className="skip-link">Skip to main content</a>
         {children}
+        <FloatingWidgets />
+        <Analytics />
       </body>
     </html>
   );
