@@ -136,9 +136,14 @@
 .tick-list { display: grid; gap: 9px; margin-bottom: 14px; }
 .tick-list li { display: flex; align-items: flex-start; gap: 8px; color: var(--ink-3); font-size: .84rem; line-height: 1.52; }
 .tick-list .tick { width: 19px; height: 19px; margin-top: 1px; }
-.dash-dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
-.dash-dl dt { color: var(--muted); font-size: .78rem; font-weight: 500; }
-.dash-dl dd { margin: 0; color: var(--ink-2); font-size: .82rem; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+/* Definition lists are authored as <dl><div><dt/><dd/></div></dl> so labels and values
+   stay paired. Each row is a flex line: label left, value right; long values wrap in place. */
+.dash-dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin: 0; }
+.dash-dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; padding: 9px 0; border-top: 1px solid #edf1f7; }
+.dash-dl > div:first-child { padding-top: 2px; border-top: 0; }
+.dash-dl > div:last-child { padding-bottom: 0; }
+.dash-dl dt { flex: 0 0 auto; max-width: 48%; color: var(--muted); font-size: .78rem; font-weight: 500; line-height: 1.5; }
+.dash-dl dd { flex: 1 1 auto; min-width: 0; margin: 0; color: var(--ink-2); font-size: .82rem; font-weight: 600; line-height: 1.5; text-align: right; overflow-wrap: anywhere; }
 .dash-download-card { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
 .dash-download-copy { flex: 1; min-width: 220px; }
 .dash-download-copy b { display: block; margin-bottom: 4px; font-family: var(--font-display); font-size: 1rem; letter-spacing: -.015em; }
@@ -213,11 +218,25 @@
 .invite-form-row .field { margin: 0; }
 .invite-form-row .btn { grid-column: 1 / -1; justify-self: start; }
 .invite-form-wrap .notice { margin-top: 14px; }
-.profile-block { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
-.profile-avatar { display: grid; place-items: center; flex-shrink: 0; width: 54px; height: 54px; border-radius: 16px; background: linear-gradient(140deg, #5263f0, #24339f); color: #fff; font-family: var(--font-display); font-size: .98rem; font-weight: 800; box-shadow: 0 10px 22px -12px rgba(46, 62, 190, .6); }
+.profile-card { display: flex; flex-direction: column; }
+.profile-block { display: flex; align-items: center; gap: 15px; margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
+.profile-avatar { display: grid; place-items: center; flex-shrink: 0; width: 56px; height: 56px; border-radius: 17px; background: linear-gradient(140deg, #5263f0, #24339f); color: #fff; font-family: var(--font-display); font-size: 1rem; font-weight: 800; box-shadow: 0 12px 24px -13px rgba(46, 62, 190, .65); }
 .profile-block > div { min-width: 0; }
-.profile-block b { display: block; font-family: var(--font-display); font-size: 1.02rem; letter-spacing: -.02em; line-height: 1.3; }
-.profile-block small { display: block; color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
+.profile-block b { display: block; margin-bottom: 2px; font-family: var(--font-display); font-size: 1.06rem; letter-spacing: -.025em; line-height: 1.3; overflow-wrap: anywhere; }
+.profile-block small { display: block; color: var(--muted); font-size: .82rem; line-height: 1.5; overflow-wrap: anywhere; }
+.profile-facts { margin-bottom: 16px; }
+.profile-protection { padding-top: 15px; border-top: 1px solid var(--line); }
+.profile-protection > h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; color: var(--ink-2); font-family: var(--font-display); font-size: .82rem; letter-spacing: -.01em; line-height: 1.3; }
+.profile-protection > h3 svg { flex-shrink: 0; color: var(--indigo); }
+.profile-protection ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.profile-protection li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 11px; border: 1px solid var(--line); border-radius: 12px; background: #f9fbff; }
+.profile-protection-icon { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; border-radius: 9px; background: var(--indigo-soft); color: var(--indigo); }
+.profile-protection li > div { min-width: 0; }
+.profile-protection b { display: block; margin-bottom: 1px; color: var(--ink); font-family: var(--font-display); font-size: .8rem; letter-spacing: -.01em; line-height: 1.35; }
+.profile-protection small { display: block; color: var(--muted); font-size: .76rem; line-height: 1.5; overflow-wrap: anywhere; }
+.profile-actions { justify-content: space-between; gap: 10px 14px; margin-top: 16px; padding-top: 15px; border-top: 1px solid var(--line); }
+.profile-privacy-link { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-3); font-size: .8rem; font-weight: 600; white-space: nowrap; transition: color .15s; }
+.profile-privacy-link:hover { color: var(--indigo-dark); }
 .account-security-note { display: flex; align-items: flex-start; gap: 11px; margin-top: 4px; padding: 14px 15px; border: 1px solid var(--line); border-radius: 14px; background: #fafbfe; }
 .account-security-note > svg { flex-shrink: 0; margin-top: 2px; color: var(--indigo); }
 .account-security-note b { display: block; margin-bottom: 2px; font-family: var(--font-display); font-size: .88rem; letter-spacing: -.01em; }

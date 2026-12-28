@@ -373,6 +373,7 @@
 .admin-provider-actions { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0 4px; }
 .admin-provider-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 10px 0; padding: 10px 12px; border: 1px solid var(--line, #dfe4f0); border-radius: 12px; background: rgba(246, 248, 253, .8); }
 .admin-provider-meta div { min-width: 0; }
+.admin-provider-meta > div { display: block; padding: 0; border: 0; }
 .admin-provider-meta dt { margin-bottom: 2px; color: var(--muted, #6b7791); font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
 .admin-provider-meta dd { margin: 0; font-size: .79rem; overflow-wrap: anywhere; }
 .admin-provider-meta .inline-code { font-size: .72rem; white-space: normal; word-break: break-all; }

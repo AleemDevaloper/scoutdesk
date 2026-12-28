@@ -46,23 +46,40 @@ export default function SecuritySection({ orgId, orgData, me, onUnauthorized, fl
       <SectionError message={securityRes.error} onRetry={() => securityRes.reload()} />
 
       <div className="dash-two-col">
-        <div className="dash-card">
+        <div className="dash-card profile-card">
           <div className="dash-card-head"><h2><Icon name="user" size={18} /> Profile</h2><Pill tone="green">Signed in</Pill></div>
           <div className="profile-block">
-            <span className="profile-avatar">{initials(me.user.name)}</span>
-            <div><b>{me.user.name}</b><span>{me.user.email}</span></div>
+            <span className="profile-avatar" aria-hidden="true">{initials(me.user.name)}</span>
+            <div className="profile-identity">
+              <b>{me.user.name}</b>
+              <small className="profile-email">{me.user.email}</small>
+            </div>
           </div>
-          <dl className="dash-dl">
+          <dl className="dash-dl profile-facts">
             <div><dt>Organisation</dt><dd>{org?.name || '—'}</dd></div>
             <div><dt>Role</dt><dd>{titleCase(orgData?.role || 'member')}</dd></div>
             <div><dt>Memberships</dt><dd>{me.organizations?.length || 0}</dd></div>
-            <div><dt>Access token</dt><dd>Short-lived (15 minutes), refreshed automatically once per rotation</dd></div>
-            <div><dt>Browser session storage</dt><dd>Per-tab session storage only; cleared when you sign out or close the tab</dd></div>
-            <div><dt>Desktop credentials</dt><dd>Protected on-device with Windows DPAPI; private device keys never leave the PC</dd></div>
           </dl>
-          <div className="dash-card-actions">
-            <button type="button" className="btn btn-secondary" onClick={() => onSignOut()}><Icon name="logout" size={16} /> Sign out of this tab</button>
-            <Link href="/legal#privacy" className="btn btn-secondary btn-sm">Privacy policy</Link>
+          <div className="profile-protection">
+            <h3><Icon name="shield" size={15} /> Session protection</h3>
+            <ul>
+              <li>
+                <span className="profile-protection-icon" aria-hidden="true"><Icon name="key" size={16} /></span>
+                <div><b>Access token</b><small>Short-lived (15 minutes), refreshed automatically once per rotation.</small></div>
+              </li>
+              <li>
+                <span className="profile-protection-icon" aria-hidden="true"><Icon name="monitor" size={16} /></span>
+                <div><b>Browser session storage</b><small>Per-tab session storage only; cleared when you sign out or close the tab.</small></div>
+              </li>
+              <li>
+                <span className="profile-protection-icon" aria-hidden="true"><Icon name="lock" size={16} /></span>
+                <div><b>Desktop credentials</b><small>Protected on-device with Windows DPAPI; private device keys never leave the PC.</small></div>
+              </li>
+            </ul>
+          </div>
+          <div className="dash-card-actions profile-actions">
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => onSignOut()}><Icon name="logout" size={15} /> Sign out of this tab</button>
+            <Link href="/legal#privacy" className="profile-privacy-link">Privacy policy <Icon name="arrowUpRight" size={13} /></Link>
           </div>
         </div>
 
