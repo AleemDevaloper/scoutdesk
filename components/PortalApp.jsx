@@ -102,7 +102,7 @@ function LoginForm({ initialEmail = '', notice = '', onSubmit }) {
       <div className="auth-card-head">
         <span className="eyebrow">Welcome back</span>
         <h2>Sign in to your portal</h2>
-        <p>Use the email and password you registered with. Administrator accounts are taken to the Super Admin console after signing in.</p>
+          <p>Use the email address and password provided by Scoutdesk. Administrator accounts open the Super Admin console after signing in.</p>
       </div>
       {notice ? <Notice tone="success">{notice}</Notice> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
@@ -119,7 +119,7 @@ function LoginForm({ initialEmail = '', notice = '', onSubmit }) {
         <span className="fine">Need access? Contact Scoutdesk.</span>
       </div>
       <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'} {busy ? null : <Icon name="arrow" size={17} />}</button>
-      <p className="auth-switch">Customer accounts and passwords are managed by a Scoutdesk Super Admin.</p>
+      <p className="auth-switch">For your software licence, email, or password, chat directly with customer support from your dashboard internal chatbot.</p>
     </form>
   );
 }
@@ -141,7 +141,7 @@ const NAV = [
 
 const TAB_IDS = new Set(NAV.map((item) => item.id));
 
-function PortalDashboard({ me, onSignOut, onRefreshMe }) {
+function PortalDashboard({ me, onSignOut }) {
   const [tab, setTabState] = useState('overview');
   const [orgId, setOrgId] = useState(me.organizations[0]?.id || '');
   const [notice, setNotice] = useState(null);
@@ -183,8 +183,6 @@ function PortalDashboard({ me, onSignOut, onRefreshMe }) {
     setTabState(next);
     try {
       const params = new URLSearchParams(window.location.search);
-      params.delete('invite');
-      params.delete('mode');
       if (next === 'overview') params.delete('tab'); else params.set('tab', next);
       const query = params.toString();
       window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
@@ -414,10 +412,6 @@ export default function PortalApp() {
     setLoginNotice(silent ? 'Your session expired. Please sign in again.' : 'You have been signed out.');
   }
 
-  async function refreshMe() {
-    try { const profile = await apiRequest('/me'); setMe(profile); } catch { /* keep current profile */ }
-  }
-
   if (STATIC_PREVIEW) {
     return (
       <AuthShell>
@@ -442,7 +436,7 @@ export default function PortalApp() {
   }
 
   if (me) {
-    return <PortalDashboard me={me} onSignOut={handleSignOut} onRefreshMe={refreshMe} />;
+    return <PortalDashboard me={me} onSignOut={handleSignOut} />;
   }
 
   return (

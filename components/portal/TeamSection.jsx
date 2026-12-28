@@ -4,7 +4,7 @@ import { Icon } from '../icons';
 import { EmptyState, Notice, Pill } from '../ui';
 import { apiRequest } from '../../lib/api';
 import { initials, titleCase } from '../../lib/format';
-import { SectionError, SectionHeader, statusTone, usePortalResource } from './shared';
+import { SectionError, SectionHeader, usePortalResource } from './shared';
 
 export default function TeamSection({ orgId, orgData, onUnauthorized }) {
   const teamRes = usePortalResource(() => apiRequest(`/organizations/${orgId}/team`, { organizationId: orgId }), [orgId], onUnauthorized);

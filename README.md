@@ -5,8 +5,8 @@ Separate Next.js 16 / React 19 frontend for the public website, customer portal 
 ## Routes
 
 - 14 public pages: `/`, `/features`, `/whatsapp-automation`, `/ai-sales-agents`, `/solutions`, `/pricing`, `/download`, `/docs`, `/resources`, `/security`, `/about`, `/contact`, `/demo`, `/legal` (marketing layout with shared header/footer).
-- `/portal` — customer registration, email verification notice, login, account overview, plan & demo trial request, licences & devices, team, account and sign-out. A signed-in Super Admin is forwarded to `/superadmin` (no visible admin link is rendered anywhere).
-- `/superadmin` — reachable only by typing the URL. Password-only admin login (no TOTP step), then the console with tabs for overview, licences, customers, plans & prices, trials, subscriptions, API vault, team & roles, settings, messages and audit logs (each gated by backend permissions).
+- `/portal` — customer sign-in, account overview, plan & demo trial request, licences & devices, read-only team, account and sign-out. Customer accounts and passwords are provisioned by Super Admin. A signed-in Super Admin is forwarded to `/superadmin`.
+- `/superadmin` — administrator sign-in and console with tabs for overview, licences, customers, customer users, plans & prices, trials, subscriptions, API vault, team & roles, settings, messages and audit logs (each gated by backend permissions).
 - `/downloads/windows` — route handler that streams `Scoutdesk-1.0-Setup.exe` with HTTP Range support after verifying its exact size against `lib/release.js`. It looks for the installer in `SCOUT_INSTALLER_DIR` or the folder one level above this app; it is never copied into `public/`.
 
 The product version is **1.0** across the website, installer and desktop UI (semver `1.0.0` where tooling requires it). The site makes no unverified claims: checkout returns `503 payments_unavailable` when no payment provider is configured, the installer is unsigned until a certificate is supplied, and pending launch items are labelled on the Security page.

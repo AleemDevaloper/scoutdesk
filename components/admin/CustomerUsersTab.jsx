@@ -5,7 +5,7 @@ import { Icon } from '../icons';
 import { EmptyState, Field, Modal, Notice, PageSpinner, Pill } from '../ui';
 import { apiRequest, rowsOf } from '../../lib/api';
 import { formatDate, initials, titleCase } from '../../lib/format';
-import { errorsFrom, FormError, statusTone, TabHeader } from './shared';
+import { errorsFrom, FormError, Pagination, statusTone, TabHeader } from './shared';
 
 const emptyForm = { name: '', email: '', password: '', password_confirmation: '', organization_id: '', role: 'owner', status: 'active' };
 
@@ -16,6 +16,8 @@ export default function CustomerUsersTab({ notify, onUnauthorized, orgs = [] }) 
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
+  const [page, setPage] = useState(1);
+  const [meta, setMeta] = useState({ page: 1, lastPage: 1, total: 0 });
   const [target, setTarget] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [form, setForm] = useState(emptyForm);
@@ -23,24 +25,27 @@ export default function CustomerUsersTab({ notify, onUnauthorized, orgs = [] }) 
   const [formError, setFormError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
 
-  const load = useCallback(async (term = query) => {
+  const load = useCallback(async (term = query, targetPage = page) => {
     setLoading(true); setError('');
     try {
       const params = new URLSearchParams();
       if (term) params.set('q', term);
+      params.set('page', String(targetPage));
       const [usersRes, orgsRes] = await Promise.all([
         apiRequest(`/admin/customer-users${params.size ? `?${params}` : ''}`),
         organizations.length ? Promise.resolve(null) : apiRequest('/admin/organizations'),
       ]);
-      setRows(rowsOf(usersRes));
+      const list = rowsOf(usersRes);
+      setRows(list);
+      setMeta({ page: usersRes.current_page || targetPage, lastPage: usersRes.last_page || 1, total: usersRes.total ?? list.length });
       if (orgsRes) setOrganizations(rowsOf(orgsRes));
     } catch (err) {
       if (err?.status === 401) { onUnauthorized(); return; }
       setError(err.message || 'Could not load customer accounts.');
     } finally { setLoading(false); }
-  }, [query, organizations.length, onUnauthorized]);
+  }, [query, page, organizations.length, onUnauthorized]);
 
-  useEffect(() => { load(query); }, [load, query]);
+  useEffect(() => { load(query, page); }, [load, query, page]);
 
   function openCreate() {
     setTarget(null);
@@ -103,10 +108,10 @@ export default function CustomerUsersTab({ notify, onUnauthorized, orgs = [] }) 
         <button type="button" className="btn btn-primary btn-sm" onClick={openCreate}><Icon name="plus" size={15} /> Create user</button>
       </TabHeader>
 
-      <form className="admin-search" onSubmit={(event) => { event.preventDefault(); setQuery(search.trim()); }}>
+      <form className="admin-search" onSubmit={(event) => { event.preventDefault(); setPage(1); setQuery(search.trim()); }}>
         <div className="admin-search-input"><Icon name="search" size={17} /><input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by name or email" aria-label="Search customer users" /></div>
         <button type="submit" className="btn btn-primary btn-sm">Search</button>
-        {query ? <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setSearch(''); setQuery(''); }}>Clear</button> : null}
+        {query ? <button type="button" className="btn btn-secondary btn-sm" onClick={() => { setSearch(''); setQuery(''); setPage(1); }}>Clear</button> : null}
       </form>
       {error ? <Notice tone="danger">{error} <button type="button" className="link-btn" onClick={() => load(query)}>Try again</button></Notice> : null}
       <div className="admin-card">
@@ -121,14 +126,15 @@ export default function CustomerUsersTab({ notify, onUnauthorized, orgs = [] }) 
                 <td>{(user.memberships || []).length ? user.memberships.map((membership) => <div key={membership.id}><b>{membership.organization?.name || 'Organization'}</b><small className="cell-sub">{titleCase(membership.role)} · {titleCase(membership.status)}</small></div>) : <span className="muted">No membership</span>}</td>
                 <td><Pill tone={statusTone(user.status)}>{titleCase(user.status)}</Pill></td>
                 <td>{formatDate(user.created_at)}</td>
-                <td className="cell-actions"><button type="button" className="btn btn-secondary btn-sm" onClick={() => openEdit(user)}><Icon name="edit" size={14} /> Edit</button> <button type="button" className="btn btn-danger-soft btn-sm" onClick={() => { setDeleting(user); setFormError(''); }}><Icon name="trash" size={14} /> Delete</button></td>
+                <td className="cell-actions"><button type="button" className="btn btn-secondary btn-sm" onClick={() => openEdit(user)}><Icon name="edit" size={14} /> Edit</button> <button type="button" className="btn btn-danger-soft btn-sm" onClick={() => { setDeleting(user); setFormError(''); }}><Icon name="x" size={14} /> Delete</button></td>
               </tr>
             ))}</tbody>
           </table></div>
         )}
+        <Pagination page={meta.page} lastPage={meta.lastPage} total={meta.total} onPage={setPage} busy={loading} />
       </div>
 
-      <Modal open={Boolean(target)} onClose={() => { if (!busy) setTarget(null); }} title={target?.mode === 'create' ? 'Create customer user' : 'Edit customer user'} subtitle={target?.mode === 'edit' ? target.user.email : 'The user can sign in as soon as the account is created.'} dismissible={!busy}>
+      <Modal open={Boolean(target)} onClose={() => { if (!busy) setTarget(null); }} title={target?.mode === 'create' ? 'Create customer user' : 'Edit customer user'} subtitle={target?.mode === 'edit' ? target.user.email : 'The user can sign in as soon as the account is created.'} dismissible={!busy} footer={<><button type="button" className="btn btn-secondary" onClick={() => setTarget(null)} disabled={busy}>Cancel</button><button type="submit" form="customer-user-form" className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : target?.mode === 'create' ? 'Create user' : 'Save changes'}</button></>}>
         <form id="customer-user-form" onSubmit={submit} noValidate className="admin-form">
           {formError ? <Notice tone="danger">{formError}</Notice> : null}
           <Field label="Full name" required><input value={form.name} onChange={(event) => update('name', event.target.value)} autoComplete="name" maxLength={160} aria-invalid={Boolean(fieldErrors.name)} /></Field><FormError>{fieldErrors.name}</FormError>
@@ -140,13 +146,11 @@ export default function CustomerUsersTab({ notify, onUnauthorized, orgs = [] }) 
           <Field label={target?.mode === 'create' ? 'Initial password' : 'New password'} required={target?.mode === 'create'} hint={target?.mode === 'edit' ? 'Leave both password fields empty to keep the current password. Minimum 12 characters.' : 'Minimum 12 characters. The password is not shown again after saving.'}><input type="password" value={form.password} onChange={(event) => update('password', event.target.value)} autoComplete="new-password" minLength={12} aria-invalid={Boolean(fieldErrors.password)} /></Field><FormError>{fieldErrors.password}</FormError>
           <Field label="Confirm password" required={target?.mode === 'create' || Boolean(form.password)}><input type="password" value={form.password_confirmation} onChange={(event) => update('password_confirmation', event.target.value)} autoComplete="new-password" aria-invalid={Boolean(fieldErrors.password_confirmation)} /></Field><FormError>{fieldErrors.password_confirmation}</FormError>
         </form>
-        <div className="modal-foot"><button type="button" className="btn btn-secondary" onClick={() => setTarget(null)} disabled={busy}>Cancel</button><button type="submit" form="customer-user-form" className="btn btn-primary" disabled={busy}>{busy ? 'Saving…' : target?.mode === 'create' ? 'Create user' : 'Save changes'}</button></div>
       </Modal>
 
-      <Modal open={Boolean(deleting)} onClose={() => { if (!busy) setDeleting(null); }} title="Delete customer user?" subtitle={deleting?.email || ''} size="sm" dismissible={!busy}>
+      <Modal open={Boolean(deleting)} onClose={() => { if (!busy) setDeleting(null); }} title="Delete customer user?" subtitle={deleting?.email || ''} size="sm" dismissible={!busy} footer={<><button type="button" className="btn btn-secondary" onClick={() => setDeleting(null)} disabled={busy}>Cancel</button><button type="button" className="btn btn-danger" onClick={removeUser} disabled={busy}>{busy ? 'Deleting…' : 'Delete user'}</button></>}>
         {formError ? <Notice tone="danger">{formError}</Notice> : null}
         <p>This permanently removes the user’s organization memberships and revokes active sessions. A sole organization owner must be replaced before deletion.</p>
-        <div className="modal-foot"><button type="button" className="btn btn-secondary" onClick={() => setDeleting(null)} disabled={busy}>Cancel</button><button type="button" className="btn btn-danger" onClick={removeUser} disabled={busy}>{busy ? 'Deleting…' : 'Delete user'}</button></div>
       </Modal>
     </div>
   );

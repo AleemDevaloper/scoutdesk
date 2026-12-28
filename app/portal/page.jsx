@@ -4,7 +4,7 @@ import { PageSpinner } from '../../components/ui';
 
 export const metadata = {
   title: 'Customer portal — Demo keys, team, licences and billing',
-  description: 'Sign in to the Scoutdesk customer portal to request a guided demo, manage team invitations, review licences and devices, and handle your subscription.',
+  description: 'Sign in to the Scoutdesk customer portal to review licences and devices, manage billing and contact support.',
   robots: { index: false, follow: false },
 };
 

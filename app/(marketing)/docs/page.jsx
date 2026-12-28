@@ -31,7 +31,7 @@ const ACTIVATION = [
   ['Sign in with your Scoutdesk account', 'Enter your customer account email and password. Scoutdesk authenticates, registers this PC as a device on your licence, verifies your subscription and retrieves a signed lease. Administrator accounts cannot activate the desktop app.'],
   ['Activate with a licence key', 'Paste the licence key from your portal. The app registers this PC’s public key, signs a one-time challenge and receives a signed lease. The private key stays on this PC, protected by Windows DPAPI.'],
   ['Start a guided demo', 'If your verified organisation is eligible, Scoutdesk requests a time-boxed demo licence from the API and activates this device against it.'],
-  ['Request access', 'Create a customer account and organisation, verify your email, then return to the wizard and sign in.'],
+  ['Request access', 'Contact Scoutdesk. A Super Admin creates your portal account, assigns it to an organisation and provides your sign-in credentials.'],
 ];
 
 const DATA_POINTS = [

@@ -128,7 +128,7 @@ export default async function PricingPage() {
       <CtaBand
         eyebrow="Try before you decide"
         title="Start with a guided demo — no card required."
-        text="Request access, verify your email, and request a time-boxed demo from the customer portal."
+        text="Request access from Scoutdesk. A Super Admin provisions your portal account and can help start a time-boxed demo."
         primary={{ href: '/contact', label: 'Request access' }}
         secondary={{ href: '/contact?topic=sales', label: 'Talk to sales' }}
       />
