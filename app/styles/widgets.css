@@ -527,3 +527,78 @@
     display: none;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Animated gradient border hover effect for Scoutdesk buttons & FABs
+   -------------------------------------------------------------------------- */
+@property --sd-border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes sd-spin-border {
+  to {
+    --sd-border-angle: 360deg;
+  }
+}
+
+.site-shell .btn,
+.sd-cookie-btn,
+.sd-chat-chip {
+  position: relative;
+  isolation: isolate;
+}
+
+.site-shell .btn::after,
+.sd-cookie-btn::after,
+.sd-chat-chip::after,
+.sd-fab::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  padding: 2px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--sd-border-angle),
+    #6366f1,
+    #06b6d4,
+    #25d366,
+    #a855f7,
+    #6366f1
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.sd-fab-whatsapp::after {
+  background: conic-gradient(
+    from var(--sd-border-angle),
+    #34eb7a,
+    #06b6d4,
+    #a7f3d0,
+    #10b981,
+    #34eb7a
+  );
+}
+
+.site-shell .btn:hover::after,
+.site-shell .btn:focus-visible::after,
+.sd-cookie-btn:hover::after,
+.sd-cookie-btn:focus-visible::after,
+.sd-chat-chip:hover::after,
+.sd-chat-chip:focus-visible::after,
+.sd-fab:hover::after,
+.sd-fab:focus-visible::after {
+  opacity: 1;
+  animation: sd-spin-border 2.4s linear infinite;
+}
