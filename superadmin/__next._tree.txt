@@ -1,6 +1,6 @@
 :HL["/scoutdesk/_next/static/chunks/180fty1q-t8a1.css","style"]
 :HL["/scoutdesk/_next/static/chunks/12qtav7hq_cgi.css","style"]
-:HL["/scoutdesk/_next/static/chunks/1a--q4t_fvxtv.css","style"]
+:HL["/scoutdesk/_next/static/chunks/2muomr0tdtdqa.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"superadmin","h":96,"c":"$Q2"}]]
-0:{"b":"P33Wsd_R2RUrjs53JgdO0","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"d1wm_XtymXH3p-PzeEmb5","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
