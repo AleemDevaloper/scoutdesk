@@ -38,7 +38,6 @@ export default function OrganizationSection({ orgData, refreshOrg, me, onUnautho
           <div className="dash-card-head"><h2><Icon name="users" size={18} /> People &amp; devices</h2></div>
           <dl className="dash-dl">
             <div><dt>Active team members</dt><dd>{orgData.counts?.members ?? 0}{limits.users ? ` of ${limits.users} seats` : ''}</dd></div>
-            <div><dt>Pending invitations</dt><dd>{orgData.counts?.pending_invitations ?? 0}</dd></div>
             <div><dt>Active devices</dt><dd>{orgData.counts?.devices ?? 0}{limits.devices ? ` of ${limits.devices}` : ''}</dd></div>
             <div><dt>Registered devices (all time)</dt><dd>{orgData.counts?.devices_total ?? 0}</dd></div>
             <div><dt>Local business data</dt><dd>Stored only on your Windows devices</dd></div>

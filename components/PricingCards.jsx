@@ -106,7 +106,7 @@ export default function PricingCards({ initialPlans = [], initialLive = false, i
           <h3>Paid plans are being finalised.</h3>
           <p>Our team will confirm launch pricing and set up your workspace. In the meantime you can create an account and request a guided demo.</p>
           <div className="pricing-empty-actions">
-            <Link href="/portal?mode=register" className="btn btn-primary">Create an account <Icon name="arrow" size={16} /></Link>
+            <Link href="/contact" className="btn btn-primary">Request access <Icon name="arrow" size={16} /></Link>
             <Link href="/contact?topic=sales" className="btn btn-secondary">Talk to sales</Link>
           </div>
         </div>
@@ -145,7 +145,7 @@ export default function PricingCards({ initialPlans = [], initialLive = false, i
                     <div className="price-amount price-custom">Custom<small>pricing</small></div>
                   )}
                 </div>
-                <Link href={`/portal?mode=register&plan=${encodeURIComponent(plan.code)}`} className={`btn ${featured ? 'btn-white' : 'btn-primary'} btn-block`}>
+                <Link href={`/contact`} className={`btn ${featured ? 'btn-white' : 'btn-primary'} btn-block`}>
                   Get {plan.name} <Icon name="arrow" size={16} />
                 </Link>
                 <Link href={`/contact?plan=${encodeURIComponent(plan.code)}&topic=sales`} className="price-sales-link">Questions first? Talk to sales</Link>
@@ -170,7 +170,7 @@ export default function PricingCards({ initialPlans = [], initialLive = false, i
           <b>Not sure which plan fits? Start with a guided demo.</b>
           <p>Create a free account, verify your email and request a {trialDays}-day demo from the portal. No card required.</p>
         </div>
-        <Link href="/portal?mode=register" className="btn btn-secondary">Start free demo <Icon name="arrow" size={16} /></Link>
+        <Link href="/contact" className="btn btn-secondary">Start free demo <Icon name="arrow" size={16} /></Link>
       </div>
     </div>
   );

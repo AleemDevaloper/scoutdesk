@@ -7,7 +7,6 @@ import { apiRequest } from '../../lib/api';
 import { errorsFrom, FormError, TabHeader } from './shared';
 
 const FIELDS = [
-  ['registration_enabled', 'Customer registration'],
   ['default_trial_days', 'Default demo duration (days)'],
   ['trial_plan_code', 'Demo plan code'],
   ['default_offline_grace_hours', 'Default offline grace (hours)'],
@@ -17,7 +16,6 @@ const FIELDS = [
 
 function toDraft(data) {
   return {
-    registration_enabled: Boolean(data?.registration_enabled),
     default_trial_days: String(data?.default_trial_days ?? 14),
     trial_plan_code: data?.trial_plan_code || 'trial',
     default_offline_grace_hours: String(data?.default_offline_grace_hours ?? 24),
@@ -60,7 +58,6 @@ export default function SettingsTab({ notify, onUnauthorized, plans }) {
       const result = await apiRequest('/admin/settings', {
         method: 'PUT',
         body: {
-          registration_enabled: Boolean(draft.registration_enabled),
           default_trial_days: Number(draft.default_trial_days),
           trial_plan_code: draft.trial_plan_code.trim(),
           default_offline_grace_hours: Number(draft.default_offline_grace_hours),
@@ -78,7 +75,7 @@ export default function SettingsTab({ notify, onUnauthorized, plans }) {
     } finally { setSaving(false); }
   }
 
-  const dirty = saved ? FIELDS.some(([key]) => (key === 'registration_enabled' ? Boolean(saved[key]) !== Boolean(draft[key]) : String(saved[key] ?? '') !== String(draft[key] ?? ''))) : false;
+  const dirty = saved ? FIELDS.some(([key]) => String(saved[key] ?? '') !== String(draft[key] ?? '')) : false;
   const maxGrace = Number(draft.offline_grace_max_hours) || 0;
 
   return (
@@ -93,10 +90,7 @@ export default function SettingsTab({ notify, onUnauthorized, plans }) {
           <div className="admin-card admin-form">
             <div className="admin-card-head"><h2><Icon name="settings" size={18} /> Access &amp; demo policy</h2>{dirty ? <span className="pill pill-amber">Unsaved changes</span> : <span className="pill pill-green">Saved</span>}</div>
             {formError ? <Notice tone="danger">{formError}</Notice> : null}
-            <label className="admin-check admin-check-card">
-              <input type="checkbox" checked={draft.registration_enabled} onChange={(event) => update('registration_enabled', event.target.checked)} />
-              <span><b>Public customer registration enabled</b><small>When off, new organisations cannot register through the customer portal. Existing users can still sign in. Changes take effect immediately on the next registration request.</small></span>
-            </label>
+            <div className="notice notice-info"><Icon name="shield" size={18} /><span>Customer portal accounts and passwords are provisioned only by Super Admin in <b>Customer users</b>. Customers can sign in but cannot register, invite users or reset passwords themselves.</span></div>
             <div className="form-row">
               <div>
                 <Field label="Default demo duration (days)" required hint="Used when neither a per-trial override nor a plan demo length is set. 1–90 days.">

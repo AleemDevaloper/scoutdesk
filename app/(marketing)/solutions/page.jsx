@@ -75,7 +75,7 @@ export default function SolutionsPage() {
           <div className="notfit-cta">
             <p>Sound like a fit? Start with a guided demo on your own machine.</p>
             <div>
-              <Link href="/portal?mode=register" className="btn btn-primary">Create an account <Icon name="arrow" size={16} /></Link>
+              <Link href="/contact" className="btn btn-primary">Request access <Icon name="arrow" size={16} /></Link>
               <Link href="/download" className="btn btn-secondary">Download 1.0</Link>
             </div>
           </div>
@@ -86,7 +86,7 @@ export default function SolutionsPage() {
         eyebrow="Bring your team along"
         title="A workspace your team understands by lunchtime."
         text="Install Scoutdesk, invite your team through the portal and give each person the local access they need."
-        primary={{ href: '/portal?mode=register', label: 'Start with a demo' }}
+        primary={{ href: '/contact', label: 'Start with a demo' }}
         secondary={{ href: '/features', label: 'Explore the features' }}
       />
     </>

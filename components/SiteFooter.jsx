@@ -27,7 +27,7 @@ const COLUMNS = [
     title: 'Account',
     links: [
       { href: '/portal', label: 'Customer portal' },
-      { href: '/portal?mode=register', label: 'Create an account' },
+      { href: '/contact', label: 'Request access' },
       { href: '/security', label: 'Security & trust' },
       { href: '/about', label: 'About Scoutdesk' },
       { href: '/legal', label: 'Legal centre' },

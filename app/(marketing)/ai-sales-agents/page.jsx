@@ -31,7 +31,7 @@ export default function AiSalesAgentsPage() {
         lead="Scoutdesk turns approved business knowledge into supervised WhatsApp replies. Customer data stays in your local workspace, and AI providers are reached through a secure gateway — never with API keys on your PC."
         tone="ai"
       >
-        <Link href="/portal?mode=register" className="btn btn-primary btn-lg">Start free demo <Icon name="arrow" size={17} /></Link>
+        <Link href="/contact" className="btn btn-primary btn-lg">Start free demo <Icon name="arrow" size={17} /></Link>
         <Link href="/security" className="btn btn-secondary btn-lg">How the gateway protects data</Link>
       </PageHero>
 
@@ -70,7 +70,7 @@ export default function AiSalesAgentsPage() {
         eyebrow="AI under your control"
         title="See what a grounded sales agent sounds like."
         text="Create a verified account, request a demo licence and explore the AI assistant with your own approved lessons."
-        primary={{ href: '/portal?mode=register', label: 'Start free demo' }}
+        primary={{ href: '/contact', label: 'Start free demo' }}
         secondary={{ href: '/pricing', label: 'Compare plans' }}
       />
     </>

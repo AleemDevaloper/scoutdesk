@@ -6,7 +6,7 @@ export default function CtaBand({
   eyebrow = 'Ready when you are',
   title = <>Give every conversation a calmer, <em>faster</em> follow-up.</>,
   text = 'Install Scoutdesk on Windows, start with a guided demo, and keep every customer record on a machine you control.',
-  primary = { href: '/portal?mode=register', label: 'Create an account' },
+  primary = { href: '/contact', label: 'Request access' },
   secondary = { href: '/download', label: 'Download for Windows' },
   note = 'Free guided demo · No card required · Online checkout when a payment provider is enabled',
 }) {

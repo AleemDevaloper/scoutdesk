@@ -30,7 +30,7 @@ export default function HomePage() {
               </p>
               <div className="hero-actions">
                 <Link href="/download" className="btn btn-primary btn-lg"><Icon name="download" size={18} /> Download for Windows</Link>
-                <Link href="/portal?mode=register" className="btn btn-secondary btn-lg">Start free demo <Icon name="arrow" size={17} /></Link>
+                <Link href="/contact" className="btn btn-secondary btn-lg">Start free demo <Icon name="arrow" size={17} /></Link>
               </div>
               <ul className="hero-points">
                 <li><Icon name="checkCircle" size={17} /> Local SQLite workspace</li>

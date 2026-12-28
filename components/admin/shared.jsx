@@ -58,6 +58,7 @@ export const PERMISSION_LABELS = {
   'subscriptions.manage': 'Create subscriptions and record transitions and payments',
   'providers.manage': 'Manage API providers, encrypted credentials and assignments',
   'admins.manage': 'View roles and change administrator authorities',
+  'users.manage': 'Create, edit, suspend and delete customer portal users',
   'settings.manage': 'Edit global commercial settings and triage contact messages',
   'audit.read': 'Read the audit log',
   'payments.read': 'View payments',

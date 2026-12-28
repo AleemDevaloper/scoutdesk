@@ -154,7 +154,7 @@ export default function SiteHeader() {
           </nav>
           <div className="header-actions">
             <Link href="/portal" className="nav-link header-signin">Sign in</Link>
-            <Link href="/portal?mode=register" className="btn btn-primary btn-sm">Start free demo <Icon name="arrow" size={15} /></Link>
+            <Link href="/contact" className="btn btn-primary btn-sm">Start free demo <Icon name="arrow" size={15} /></Link>
             <button type="button" className="mobile-toggle" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="mobile-navigation" onClick={() => setOpen((value) => !value)}>
               <Icon name={open ? 'close' : 'menu'} size={22} />
             </button>
@@ -180,7 +180,7 @@ export default function SiteHeader() {
             ))}
             <div className="mobile-actions">
               <Link href="/portal" className="btn btn-secondary btn-lg">Sign in to portal</Link>
-              <Link href="/portal?mode=register" className="btn btn-primary btn-lg">Start free demo <Icon name="arrow" size={17} /></Link>
+              <Link href="/contact" className="btn btn-primary btn-lg">Start free demo <Icon name="arrow" size={17} /></Link>
             </div>
           </nav>
         </div>

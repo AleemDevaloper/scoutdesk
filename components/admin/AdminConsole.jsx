@@ -10,6 +10,7 @@ import { formatDate, initials, relativeTime } from '../../lib/format';
 import OverviewTab from './OverviewTab';
 import LicensesTab from './LicensesTab';
 import CustomersTab from './CustomersTab';
+import CustomerUsersTab from './CustomerUsersTab';
 import PlansTab from './PlansTab';
 import TrialsTab from './TrialsTab';
 import SubscriptionsTab from './SubscriptionsTab';
@@ -25,6 +26,7 @@ export const CONSOLE_TABS = [
   { id: 'overview', label: 'Overview', icon: 'grid', group: 'Commercial', visible: (can) => can('customers.read') },
   { id: 'licenses', label: 'Licences', icon: 'key', group: 'Commercial', visible: (can) => can('licenses.read') || can('licenses.manage') },
   { id: 'customers', label: 'Customers', icon: 'building', group: 'Commercial', visible: (can) => can('customers.read') },
+  { id: 'customer-users', label: 'Customer users', icon: 'users', group: 'Governance', visible: (can) => can('users.manage') },
   { id: 'plans', label: 'Plans & prices', icon: 'card', group: 'Commercial', visible: (can) => can('plans.manage') },
   { id: 'trials', label: 'Trials', icon: 'sparkles', group: 'Commercial', visible: (can) => can('trials.manage') },
   { id: 'subscriptions', label: 'Subscriptions', icon: 'refresh', group: 'Commercial', visible: (can) => can('subscriptions.manage') || can('subscriptions.read') },
@@ -189,6 +191,7 @@ export default function AdminConsole({ me, onSignOut }) {
           {tab === 'overview' && activeTab ? <OverviewTab {...tabProps} setTab={setTab} /> : null}
           {tab === 'licenses' && activeTab ? <LicensesTab {...tabProps} orgs={orgs} plans={plans} refreshShared={refreshShared} /> : null}
           {tab === 'customers' && activeTab ? <CustomersTab {...tabProps} orgs={orgs} setOrgs={setOrgs} /> : null}
+          {tab === 'customer-users' && activeTab ? <CustomerUsersTab {...tabProps} orgs={orgs} /> : null}
           {tab === 'plans' && activeTab ? <PlansTab {...tabProps} refreshShared={refreshShared} /> : null}
           {tab === 'trials' && activeTab ? <TrialsTab {...tabProps} orgs={orgs} plans={plans} refreshShared={refreshShared} /> : null}
           {tab === 'subscriptions' && activeTab ? <SubscriptionsTab {...tabProps} orgs={orgs} plans={plans} /> : null}

@@ -103,7 +103,7 @@ export default function ContactForm() {
       <div className="form-row">
         <label className={`field ${fieldErrors.name ? 'has-error' : ''}`}>
           <span className="field-label">Full name <span className="req">*</span></span>
-          <input type="text" value={form.name} onChange={(event) => update('name', event.target.value)} autoComplete="name" placeholder="Ayesha Khan" required maxLength={120} aria-invalid={Boolean(fieldErrors.name)} />
+          <input type="text" value={form.name} onChange={(event) => update('name', event.target.value)} autoComplete="name" placeholder="Ali Khan" required maxLength={120} aria-invalid={Boolean(fieldErrors.name)} />
           {fieldErrors.name ? <span className="field-error">{fieldErrors.name}</span> : null}
         </label>
         <label className={`field ${fieldErrors.email ? 'has-error' : ''}`}>

@@ -44,7 +44,7 @@ export default function WhatsAppAutomationPage() {
         lead="Scoutdesk watches eligible WhatsApp Web chats while your PC is active, drafts replies from your approved business training, and pauses for a person when needed — keeping every chat on your own machine."
         tone="inbox"
       >
-        <Link href="/portal?mode=register" className="btn btn-primary btn-lg">Start free demo <Icon name="arrow" size={17} /></Link>
+        <Link href="/contact" className="btn btn-primary btn-lg">Start free demo <Icon name="arrow" size={17} /></Link>
         <Link href="/download" className="btn btn-secondary btn-lg"><Icon name="download" size={17} /> Download for Windows</Link>
       </PageHero>
 
@@ -105,7 +105,7 @@ export default function WhatsAppAutomationPage() {
         eyebrow="See it with your own conversations"
         title="Put the inbox to work on a guided demo."
         text="Install Scoutdesk, request a demo licence for your organisation and see how the inbox handles a real conversation before you commit."
-        primary={{ href: '/portal?mode=register', label: 'Start free demo' }}
+        primary={{ href: '/contact', label: 'Start free demo' }}
         secondary={{ href: '/ai-sales-agents', label: 'Explore AI sales agents' }}
       />
     </>

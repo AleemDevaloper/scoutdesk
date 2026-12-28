@@ -71,7 +71,7 @@ export default async function DownloadPage() {
               </dl>
               <div className="download-actions">
                 <a href={release.downloadHref} className="btn btn-primary btn-lg btn-block" download><Icon name="download" size={18} /> Download installer</a>
-                <Link href="/portal?mode=register" className="btn btn-secondary btn-lg btn-block">Create an account for a licence <Icon name="arrow" size={17} /></Link>
+                <Link href="/contact" className="btn btn-secondary btn-lg btn-block">Request access for a licence <Icon name="arrow" size={17} /></Link>
               </div>
               {!live ? (
                 <div className="notice notice-warn">
@@ -170,7 +170,7 @@ export default async function DownloadPage() {
         eyebrow="After you install"
         title="Activate your workspace with a licence or guided demo."
         text="Create and verify your account, then subscribe, request a demo, or activate with the licence key in your portal."
-        primary={{ href: '/portal?mode=register', label: 'Create an account' }}
+        primary={{ href: '/contact', label: 'Request access' }}
         secondary={{ href: '/docs', label: 'Read the activation guide' }}
       />
     </>

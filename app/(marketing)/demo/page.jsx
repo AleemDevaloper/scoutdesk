@@ -25,7 +25,7 @@ export default function DemoPage() {
         tone="demo"
       >
         <a href="#request" className="btn btn-primary btn-lg">Request a demo <Icon name="arrow" size={17} /></a>
-        <Link href="/portal?mode=register" className="btn btn-secondary btn-lg">Create an account first</Link>
+        <Link href="/contact" className="btn btn-secondary btn-lg">Request access first</Link>
       </PageHero>
 
       <section className="section contact-main" id="request">

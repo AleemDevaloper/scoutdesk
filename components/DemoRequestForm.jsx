@@ -86,7 +86,7 @@ export default function DemoRequestForm() {
           <div><Icon name="download" size={17} /><span>Install the Windows workspace on the PC you plan to use for the demo.</span></div>
         </div>
         <div className="demo-success-actions">
-          <Link href="/portal?mode=register" className="btn btn-primary">Create your account <Icon name="arrow" size={16} /></Link>
+          <Link href="/contact" className="btn btn-primary">Request access <Icon name="arrow" size={16} /></Link>
           <Link href="/download" className="btn btn-secondary">Download for Windows</Link>
         </div>
         <button type="button" className="btn btn-secondary" onClick={() => { setState('idle'); setForm(EMPTY); setReference(''); }}>Send another request</button>
@@ -101,7 +101,7 @@ export default function DemoRequestForm() {
       <div className="form-row">
         <label className={`field ${errors.name ? 'has-error' : ''}`}>
           <span className="field-label">Full name <span className="req">*</span></span>
-          <input type="text" value={form.name} onChange={(event) => update('name', event.target.value)} autoComplete="name" placeholder="Ayesha Khan" required maxLength={120} aria-invalid={Boolean(errors.name)} />
+          <input type="text" value={form.name} onChange={(event) => update('name', event.target.value)} autoComplete="name" placeholder="Ahmad Raza" required maxLength={120} aria-invalid={Boolean(errors.name)} />
           {errors.name ? <span className="field-error">{errors.name}</span> : null}
         </label>
         <label className={`field ${errors.email ? 'has-error' : ''}`}>

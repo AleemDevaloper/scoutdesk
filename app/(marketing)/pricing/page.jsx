@@ -119,7 +119,7 @@ export default async function PricingPage() {
             <span className="eyebrow">Billing questions</span>
             <h2>Before you choose a <em>plan.</em></h2>
             <p className="lead">Clear answers about billing, demos and activation today.</p>
-            <div className="faq-side-card"><Icon name="card" size={20} /><div><b>{checkout?.online_checkout ? 'Online checkout is enabled' : 'Sales-assisted activation today'}</b><p>{checkout?.online_checkout ? 'Start checkout from the customer portal once you are signed in. The subscription activates only after the payment provider confirms payment to our server.' : 'Create your account, pick a plan and talk to us. We activate a paid subscription only after verifying payment and recording a reference.'}</p></div></div>
+            <div className="faq-side-card"><Icon name="card" size={20} /><div><b>{checkout?.online_checkout ? 'Online checkout is enabled' : 'Sales-assisted activation today'}</b><p>{checkout?.online_checkout ? 'Start checkout from the customer portal once you are signed in. The subscription activates only after the payment provider confirms payment to our server.' : 'Request access, pick a plan and talk to us. We activate a paid subscription only after verifying payment and recording a reference.'}</p></div></div>
           </div>
           <FaqList items={BILLING_FAQS} />
         </div>
@@ -128,8 +128,8 @@ export default async function PricingPage() {
       <CtaBand
         eyebrow="Try before you decide"
         title="Start with a guided demo — no card required."
-        text="Create your account, verify your email, and request a time-boxed demo from the customer portal."
-        primary={{ href: '/portal?mode=register', label: 'Create an account' }}
+        text="Request access, verify your email, and request a time-boxed demo from the customer portal."
+        primary={{ href: '/contact', label: 'Request access' }}
         secondary={{ href: '/contact?topic=sales', label: 'Talk to sales' }}
       />
     </>

@@ -28,7 +28,7 @@ export default function OverviewSection({ orgData, canManage, refreshOrg, setTab
   const activeLicenses = licenses.filter((license) => ['active', 'trialing'].includes(license.status));
   const activeTrial = trial && trial.status === 'active' && trial.ends_at && new Date(trial.ends_at).getTime() > Date.now() ? trial : null;
   const deviceLimit = Number(limits.devices ?? activeLicenses[0]?.max_devices ?? 0);
-  const seatsUsed = Number(counts.members ?? 0) + Number(counts.pending_invitations ?? 0);
+  const seatsUsed = Number(counts.members ?? 0);
 
   async function requestTrial() {
     setTrialBusy(true);
@@ -82,7 +82,6 @@ export default function OverviewSection({ orgData, canManage, refreshOrg, setTab
           <span className="dash-stat-icon teal"><Icon name="users" size={20} /></span>
           <small>Team seats</small>
           <b>{counts.members ?? 0}{limits.users ? ` / ${limits.users}` : ''}</b>
-          <span>{counts.pending_invitations ?? 0} pending invitation{counts.pending_invitations === 1 ? '' : 's'}</span>
         </div>
       </div>
 

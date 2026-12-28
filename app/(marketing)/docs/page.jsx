@@ -31,7 +31,7 @@ const ACTIVATION = [
   ['Sign in with your Scoutdesk account', 'Enter your customer account email and password. Scoutdesk authenticates, registers this PC as a device on your licence, verifies your subscription and retrieves a signed lease. Administrator accounts cannot activate the desktop app.'],
   ['Activate with a licence key', 'Paste the licence key from your portal. The app registers this PC’s public key, signs a one-time challenge and receives a signed lease. The private key stays on this PC, protected by Windows DPAPI.'],
   ['Start a guided demo', 'If your verified organisation is eligible, Scoutdesk requests a time-boxed demo licence from the API and activates this device against it.'],
-  ['Create an account', 'Create a customer account and organisation, verify your email, then return to the wizard and sign in.'],
+  ['Request access', 'Create a customer account and organisation, verify your email, then return to the wizard and sign in.'],
 ];
 
 const DATA_POINTS = [
@@ -180,7 +180,7 @@ export default function DocsPage() {
         title="Install Scoutdesk, then activate with a demo or licence."
         text="Create your customer account, verify your email and request a guided demo for your organisation."
         primary={{ href: '/demo', label: 'Book a guided demo' }}
-        secondary={{ href: '/portal?mode=register', label: 'Create an account' }}
+        secondary={{ href: '/contact', label: 'Request access' }}
       />
     </>
   );
