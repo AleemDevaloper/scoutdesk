@@ -24,6 +24,7 @@ export default function DevicesTab({ notify, onUnauthorized, can, orgs }) {
   const [activityError, setActivityError] = useState('');
 
   const [revokeTarget, setRevokeTarget] = useState(null);
+  const [deleteTarget, setDeleteTarget] = useState(null);
   const [replaceTarget, setReplaceTarget] = useState(null);
   const [reason, setReason] = useState('');
   const [replaceForm, setReplaceForm] = useState({ label: '', public_key: '' });
@@ -94,6 +95,25 @@ export default function DevicesTab({ notify, onUnauthorized, can, orgs }) {
     }
   }
 
+  async function confirmDelete(event) {
+    event.preventDefault();
+    resetModal();
+    if (reason.trim().length < 8) { setFieldErrors({ reason: 'Give a reason of at least 8 characters (recorded in the audit log).' }); return; }
+    setBusy(true);
+    try {
+      await apiRequest(`/admin/devices/${deleteTarget.id}`, { method: 'DELETE', body: { reason: reason.trim() } });
+      const removed = deleteTarget;
+      setDeleteTarget(null);
+      notify('success', `Device ${removed.label || removed.id} deleted from the device list. Its audit history is retained.`);
+      await load(page, filters);
+    } catch (err) {
+      if (err?.status === 401) { onUnauthorized(); return; }
+      setFormError(err.message || 'Could not delete the device.');
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function confirmReplace(event) {
     event.preventDefault();
     resetModal();
@@ -122,7 +142,7 @@ export default function DevicesTab({ notify, onUnauthorized, can, orgs }) {
 
   const isActive = (device) => ['active', 'trialing'].includes(device.status) || (!device.revoked_at && !['revoked', 'deactivated', 'pending'].includes(device.status));
   const activeCount = devices.filter(isActive).length;
-  const revokedCount = devices.filter((device) => ['revoked', 'deactivated'].includes(device.status)).length;
+  const revokedCount = devices.filter((device) => ['revoked', 'deactivated', 'deleted'].includes(device.status)).length;
 
   return (
     <div className="admin-tab">
@@ -135,7 +155,7 @@ export default function DevicesTab({ notify, onUnauthorized, can, orgs }) {
       </TabHeader>
 
       <Notice tone="info">
-        {canManage ? 'Revocation and replacement are recorded in the licence activation history and the admin audit log. Local data on the affected PC is never deleted — the app moves to restricted mode at its next validation.' : 'Your role can view devices and their history. Revoking or replacing a device requires the devices.manage authority.'}
+        {canManage ? 'Revocation, replacement and deletion are recorded in the licence activation history and admin audit log. Deletion hides the device from the default list but retains its history. Local workspace data is never deleted.' : 'Your role can view devices and their history. Revoking, replacing or deleting a device requires the devices.manage authority.'}
       </Notice>
 
       {error ? <Notice tone="danger">{error} <button type="button" className="link-btn" onClick={() => load(page, filters)}>Try again</button></Notice> : null}
@@ -159,7 +179,7 @@ export default function DevicesTab({ notify, onUnauthorized, can, orgs }) {
             <label htmlFor="device-status-filter">Status</label>
             <select id="device-status-filter" value={filters.status} onChange={(event) => applyFilters({ ...filters, status: event.target.value })}>
               <option value="">All statuses</option>
-              {['active', 'pending', 'suspended', 'revoked', 'deactivated'].map((status) => <option key={status} value={status}>{titleCase(status)}</option>)}
+              {['active', 'pending', 'suspended', 'revoked', 'deactivated', 'deleted'].map((status) => <option key={status} value={status}>{titleCase(status)}</option>)}
             </select>
           </div>
         </div>
@@ -190,6 +210,7 @@ export default function DevicesTab({ notify, onUnauthorized, can, orgs }) {
                         <button type="button" className="btn btn-secondary btn-sm" onClick={() => openActivity(device)}><Icon name="activity" size={14} /> History</button>
                         {canManage && device.status !== 'revoked' && device.status !== 'deactivated' ? <button type="button" className="btn btn-danger-soft btn-sm" onClick={() => { resetModal(); setRevokeTarget(device); }}>Revoke</button> : null}
                         {canManage ? <button type="button" className="btn btn-secondary btn-sm" onClick={() => { resetModal(); setReplaceTarget(device); setReplaceForm({ label: device.label || '', public_key: '' }); }}>Replace</button> : null}
+                        {canManage && device.status !== 'deleted' ? <button type="button" className="btn btn-danger-soft btn-sm" onClick={() => { resetModal(); setDeleteTarget(device); }}>Delete</button> : null}
                       </div>
                     </td>
                   </tr>
@@ -235,6 +256,21 @@ export default function DevicesTab({ notify, onUnauthorized, can, orgs }) {
           <div className="admin-form-actions">
             <button type="button" className="btn btn-secondary" onClick={() => setRevokeTarget(null)} disabled={busy}>Keep device</button>
             <button type="submit" className="btn btn-danger" disabled={busy}>{busy ? 'Revoking…' : 'Revoke device'}</button>
+          </div>
+        </form>
+      </Modal>
+
+      <Modal open={Boolean(deleteTarget)} onClose={() => { if (!busy) setDeleteTarget(null); }} title="Delete this device?" subtitle={deleteTarget ? `${deleteTarget.label || 'Scoutdesk device'} · ${deleteTarget.organization?.name || ''}` : ''} size="sm" dismissible={!busy}>
+        <form onSubmit={confirmDelete} noValidate className="admin-form">
+          {formError ? <Notice tone="danger">{formError}</Notice> : null}
+          <div className="notice notice-warn"><Icon name="alert" size={18} /><span>This immediately blocks the device and removes it from the default device list. Its activation and audit history are retained. Local workspace data on that PC is not deleted.</span></div>
+          <Field label="Reason" required hint="Minimum 8 characters; recorded in the audit log.">
+            <textarea rows={3} value={reason} onChange={(event) => { setReason(event.target.value); setFieldErrors({}); }} placeholder="e.g. Duplicate device registration" maxLength={500} aria-invalid={Boolean(fieldErrors.reason)} />
+          </Field>
+          <FormError>{fieldErrors.reason}</FormError>
+          <div className="admin-form-actions">
+            <button type="button" className="btn btn-secondary" onClick={() => setDeleteTarget(null)} disabled={busy}>Keep device</button>
+            <button type="submit" className="btn btn-danger" disabled={busy}>{busy ? 'Deleting…' : 'Delete device'}</button>
           </div>
         </form>
       </Modal>

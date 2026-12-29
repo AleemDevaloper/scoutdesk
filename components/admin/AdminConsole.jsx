@@ -85,7 +85,7 @@ export default function AdminConsole({ me, onSignOut }) {
 
   useEffect(() => {
     refreshShared();
-  }, [tab, refreshShared]);
+  }, [refreshShared]);
 
   useEffect(() => {
     if (!visibleTabs.some((item) => item.id === tab)) setTab(visibleTabs[0]?.id || '');
@@ -105,7 +105,7 @@ export default function AdminConsole({ me, onSignOut }) {
       }
       if (!cancelled) timer = window.setTimeout(check, 20000);
     }
-    check();
+    timer = window.setTimeout(check, 1500);
     return () => { cancelled = true; if (timer) window.clearTimeout(timer); };
   }, [tab, can, onSignOut]);
 

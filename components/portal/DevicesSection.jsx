@@ -6,6 +6,13 @@ import { EmptyState, Modal, Notice, Pill } from '../ui';
 import { apiRequest } from '../../lib/api';
 import { formatDate, relativeTime, SectionError, SectionHeader, statusTone, titleCase, usePortalResource } from './shared';
 
+function licenseExpiryLabel(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return `licence expiry: ${value}`;
+  const when = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+  return date.getTime() <= Date.now() ? `licence expired ${when}` : `licence expires ${when}`;
+}
+
 export default function DevicesSection({ orgId, orgData, canManage, onUnauthorized, flash, refreshOrg }) {
   const devicesRes = usePortalResource(() => apiRequest('/portal/devices', { organizationId: orgId }), [orgId], onUnauthorized);
   const devices = devicesRes.data?.data || [];
@@ -39,8 +46,8 @@ export default function DevicesSection({ orgId, orgData, canManage, onUnauthoriz
     <section className="dash-panel">
       <SectionHeader
         eyebrow="Devices"
-        title="Activated Windows devices."
-        subtitle="Every desktop activation registers a device public key. Deactivating a device revokes its lease at the next validation so the PC can no longer edit with this licence. Local data on that PC is kept."
+        title="Registered Windows devices."
+        subtitle="Device status shows whether a device record is active; it does not show whether its licence is still within its expiry. Deactivating a device revokes its lease at the next validation. Local data on that PC is kept."
         onRefresh={() => devicesRes.reload()}
         busy={devicesRes.loading}
       >
@@ -67,8 +74,11 @@ export default function DevicesSection({ orgId, orgData, canManage, onUnauthoriz
                       <small className="cell-sub">{device.id}</small>
                       {device.revoked_reason ? <small className="cell-sub">Revoked: {device.revoked_reason}</small> : null}
                     </td>
-                    <td>{device.plan || '—'}{device.license_expires_at ? <small className="cell-sub">licence ends {formatDate(device.license_expires_at)}</small> : null}</td>
-                    <td><Pill tone={statusTone(device.status)}>{titleCase(device.status)}</Pill></td>
+                    <td>{device.plan || '—'}{device.license_expires_at ? <small className="cell-sub">{licenseExpiryLabel(device.license_expires_at)}</small> : null}</td>
+                    <td>
+                      <Pill tone={statusTone(device.status)}>{titleCase(device.status)}</Pill>
+                      {device.license_expires_at && Date.parse(device.license_expires_at) <= Date.now() ? <small className="cell-sub">Licence expired</small> : null}
+                    </td>
                     <td>{device.activated_at ? formatDate(device.activated_at) : formatDate(device.created_at)}</td>
                     <td>{device.last_seen_at ? relativeTime(device.last_seen_at) : '—'}</td>
                     <td className="cell-actions">

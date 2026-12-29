@@ -210,7 +210,7 @@ function PortalDashboard({ me, onSignOut }) {
       }
       if (!cancelled) timer = window.setTimeout(check, 20000);
     }
-    check();
+    timer = window.setTimeout(check, 20000);
     return () => { cancelled = true; if (timer) window.clearTimeout(timer); };
   }, [orgId, tab, onSignOut]);
 
