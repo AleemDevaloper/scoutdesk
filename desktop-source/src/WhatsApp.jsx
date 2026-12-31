@@ -680,36 +680,37 @@ export function WebPanel({ pane,Pane,app, ids, clear, selectEligible, eligibleCo
               value={text}
               onChange={(e) => edit(e.target.value)}
             />
-            <Button
-              action={async () => {
-                await api("settingsSave", {
-                  ...app.data.settings,
-                  whatsappOpeningMessage: text,
-                });
-                await app.refresh();
-                setNotice("Opening message saved for future campaigns.");
-              }}
-              disabled={!app.can("settings") || !text.trim()}
-            >
-              Save opening message
-            </Button>
-            {text!==defaultOpeningMessage&&<Button action={()=>edit(defaultOpeningMessage)}>Use Zylvoo opening</Button>}
-            {app.data.settings.whatsappOpeningMessage && (
+            <div className="wa-opening-actions">
               <Button
                 action={async () => {
                   await api("settingsSave", {
                     ...app.data.settings,
-                    whatsappOpeningMessage: "",
+                    whatsappOpeningMessage: text,
                   });
-                  edit(defaultOpeningMessage);
                   await app.refresh();
-                  setNotice("Saved opening message reset to the default.");
+                  setNotice("Opening message saved for future campaigns.");
                 }}
-                disabled={!app.can("settings")}
+                disabled={!app.can("settings") || !text.trim()}
               >
-                Reset saved message
+                Save opening message
               </Button>
-            )}
+              {app.data.settings.whatsappOpeningMessage && (
+                <Button
+                  action={async () => {
+                    await api("settingsSave", {
+                      ...app.data.settings,
+                      whatsappOpeningMessage: "",
+                    });
+                    edit(defaultOpeningMessage);
+                    await app.refresh();
+                    setNotice("Saved opening message reset to the default.");
+                  }}
+                  disabled={!app.can("settings")}
+                >
+                  Reset saved message
+                </Button>
+              )}
+            </div>
             <div className="wa-batch-selector">
               <label>
                 Delay between leads

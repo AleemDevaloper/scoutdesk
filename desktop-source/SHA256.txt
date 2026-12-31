@@ -1,2 +1,2 @@
-02cbde82641c89c5f660398e1d4e2ed9e94cf6b6ddc9f99fc08c5ec33b0686e1  Scoutdesk-Setup-x64.exe
-02cbde82641c89c5f660398e1d4e2ed9e94cf6b6ddc9f99fc08c5ec33b0686e1  Scoutdesk-1.0-Setup.exe
+8cdc8c3cedd4b3695d8ccb79dbeec9143a153e36d414946b31e9f5ee5343028e  Scoutdesk-Setup-x64.exe
+8cdc8c3cedd4b3695d8ccb79dbeec9143a153e36d414946b31e9f5ee5343028e  Scoutdesk-1.0-Setup.exe
