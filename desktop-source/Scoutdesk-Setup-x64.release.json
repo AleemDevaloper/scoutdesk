@@ -6,8 +6,8 @@
     "channel":  "stable",
     "file":  "Scoutdesk-Setup-x64.exe",
     "versioned_file":  "Scoutdesk-1.0-Setup.exe",
-    "bytes":  263947304,
-    "sha256":  "d831d3c517352d6eca3a186335428a23c6f350071cc72179cb87e436303afd78",
+    "bytes":  263959929,
+    "sha256":  "c379863dafad6c4f474f4756369bf4531bc06a7de6edfe2b3719e3442013b6fc",
     "signed":  false,
     "signature":  null,
     "app_user_model_id":  "com.scoutdesk.desktop",
@@ -16,7 +16,7 @@
     "data_dir":  "%APPDATA%\\Scoutdesk Desktop",
     "minimum_supported_version":  "1.0.0",
     "mandatory":  false,
-    "built_at":  "2026-12-31T11:18:34Z",
+    "built_at":  "2026-12-31T12:11:56Z",
     "release_requires_signed_manifest":  true,
     "runtime":  {
                     "electron":  "45.8.2",
@@ -29,6 +29,6 @@
     "tests":  {
                   "root_and_local_first":  false,
                   "desktop_licensing_and_updater":  false,
-                  "web_build":  true
+                  "web_build":  false
               }
 }

@@ -60,8 +60,8 @@ VIAddVersionKey /LANG=1033 "InternalName" "ScoutdeskSetup"
 VIAddVersionKey /LANG=1033 "Comments" "Scoutdesk Desktop ${APP_VERSION} - Windows x64 installer"
 
 ; ------------------------------ Wizard artwork ------------------------------
-; Navy background with light text on the full-page welcome/finish screens; the
-; header bitmap carries the brand mark across the inner pages.
+; Graphite splash artwork on the welcome/finish screens, with a compact Scoutdesk
+; header carried across the inner installation pages.
 !define MUI_ABORTWARNING
 !define MUI_COMPONENTSPAGE_SMALLDESC
 !define MUI_BGCOLOR "0B1221"
@@ -75,7 +75,7 @@ VIAddVersionKey /LANG=1033 "Comments" "Scoutdesk Desktop ${APP_VERSION} - Window
 
 ; Welcome page
 !define MUI_WELCOMEPAGE_TITLE "Welcome to ${APP_NAME} ${APP_VERSION}"
-!define MUI_WELCOMEPAGE_TEXT "This wizard will install ${APP_NAME}, your local-first CRM, WhatsApp automation and AI sales workspace for Windows 10 and 11 (64-bit).$\r$\n$\r$\nYour leads, conversations, backups and activation stay on this PC. Upgrading keeps your existing workspace in %APPDATA%\Scoutdesk Desktop untouched.$\r$\n$\r$\nClick Next to review the licence agreement and choose where Scoutdesk is installed."
+!define MUI_WELCOMEPAGE_TEXT "Bring your leads, WhatsApp campaigns and customer conversations into one private workspace.$\r$\n$\r$\nYour workspace data and activation stay on this PC. Upgrades preserve your existing data.$\r$\n$\r$\nSelect Next to review the licence agreement and continue with setup."
 
 ; Licence page
 !define MUI_LICENSEPAGE_CHECKBOX

@@ -406,25 +406,36 @@ function gradientBar(c, x, y, w, h, from, to) {
 
 function buildWelcome(logo) {
   const c = createCanvas(164, 314);
-  paintBackdrop(c, "violet");
-  paintGlassBadge(c, 82, 88, 94, logo, 70, "violet");
-  // Wordmark with a subtle white-to-periwinkle horizontal gradient.
-  drawText(c, "SCOUTDESK", 82, 154, 2, (px) => mixRgb([255, 255, 255], [199, 210, 254], clamp((px - 28) / 108, 0, 1)), 1, 1, "center");
-  gradientBar(c, 52, 178, 60, 3, [59, 130, 246], [139, 92, 246]);
-  drawText(c, `DESKTOP ${VERSION}`, 82, 190, 1, [147, 197, 253], 1, 1, "center");
-  // Divider.
-  for (let x = 24; x <= 140; x += 1) {
-    const t = 1 - Math.abs((x - 82) / 58);
-    c.blend(x, 226, [148, 163, 184], clamp(t, 0, 1) * 0.4);
+  // Cinematic graphite treatment, inspired by the supplied splash reference.
+  // Keep the artwork original and Scoutdesk-branded instead of embedding the reference logo.
+  for (let y = 0; y < c.height; y += 1) {
+    for (let x = 0; x < c.width; x += 1) {
+      let rgb = mixRgb([8, 10, 16], [17, 22, 34], y / (c.height - 1));
+      const glow = Math.max(0, 1 - Math.hypot((x - 138) / 92, (y - 38) / 128));
+      rgb = mixRgb(rgb, [22, 89, 122], glow * glow * 0.34);
+      const lower = Math.max(0, 1 - Math.hypot((x - 14) / 120, (y - 280) / 118));
+      rgb = mixRgb(rgb, [34, 39, 85], lower * lower * 0.3);
+      c.blend(x, y, rgb, 1);
+    }
   }
-  // Local-first ownership message.
-  drawText(c, "LOCAL-FIRST CRM", 82, 240, 1, [165, 180, 252], 1, 1, "center");
-  drawText(c, "YOUR DATA STAYS", 82, 256, 1, [148, 163, 184], 1, 1, "center");
-  drawText(c, "ON THIS PC", 82, 268, 1, [148, 163, 184], 1, 1, "center");
-  // Three small status pips as a quiet decorative footer.
-  for (const [i, color] of [[0, [96, 165, 250]], [1, [139, 92, 246]], [2, [34, 211, 238]]]) {
-    fillRoundRect(c, 66 + i * 12 - 2, 290, 5, 3, 1.5, color, 0.9);
+  // Layered diagonal light planes create a restrained product-splash silhouette.
+  drawLine(c, -12, 48, 176, 112, 18, [114, 153, 184], 0.08);
+  drawLine(c, -8, 56, 168, 118, 3, [83, 210, 218], 0.38);
+  drawLine(c, -16, 246, 174, 190, 23, [75, 93, 155], 0.09);
+  drawLine(c, -16, 250, 174, 194, 2, [113, 92, 241], 0.3);
+  paintGlassBadge(c, 82, 96, 90, logo, 66, "violet");
+  drawText(c, "SCOUTDESK", 82, 160, 2, (px) => mixRgb([255, 255, 255], [188, 211, 255], clamp((px - 28) / 108, 0, 1)), 1, 1, "center");
+  drawText(c, "PRIVATE SALES WORKSPACE", 82, 181, 1, [142, 161, 190], 1, 1, "center");
+  gradientBar(c, 49, 204, 66, 3, [48, 139, 224], [59, 211, 198]);
+  drawText(c, `DESKTOP ${VERSION}`, 82, 218, 1, [166, 205, 230], 1, 1, "center");
+  for (let x = 26; x <= 138; x += 1) {
+    const t = 1 - Math.abs((x - 82) / 56);
+    c.blend(x, 252, [148, 163, 184], clamp(t, 0, 1) * 0.24);
   }
+  drawText(c, "YOUR DATA STAYS", 82, 269, 1, [152, 166, 188], 1, 1, "center");
+  drawText(c, "ON THIS PC", 82, 282, 1, [152, 166, 188], 1, 1, "center");
+  for (const [i, color] of [[0, [59, 130, 246]], [1, [45, 212, 191]], [2, [139, 92, 246]]])
+    fillRoundRect(c, 68 + i * 10 - 2, 301, 5, 3, 1.5, color, 0.9);
   return c;
 }
 
