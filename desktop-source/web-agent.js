@@ -586,23 +586,28 @@ export function webAgent({
     agent.step = text.slice(0, 240);
     agent.stepAt = Date.now();
   }
-  function storeAgentShot(image, label, at = Date.now()) {
+  function storeAgentShot(image, label, at = Date.now(), phone = "") {
     if (!image) return null;
-    const shot = { id: ++agent.shotSeq, at, label: String(label || "AI screenshot").slice(0, 160), image: "data:image/jpeg;base64," + Buffer.from(image).toString("base64") };
+    const bytes = Buffer.from(image);
+    if (phone) {
+      try { archive.captureShot(phone, bytes, label); }
+      catch (error) { agentEvent("error", "Screenshot could not be saved locally · " + error.message, { level: "error" }); }
+    }
+    const shot = { id: ++agent.shotSeq, at, label: String(label || "AI screenshot").slice(0, 160), image: "data:image/jpeg;base64," + bytes.toString("base64") };
     agent.shots.push(shot);
     if (agent.shots.length > AGENT_SHOT_LIMIT) agent.shots.shift();
     return shot;
   }
-  async function captureAgentShot(page, label) {
+  async function captureAgentShot(page, label, phone = "") {
     try {
       if (!page || page.isClosed?.() || new URL(page.url()).origin !== base) return null;
       const image = await page.locator("#main").screenshot({ type: "jpeg", quality: 58, timeout: 7000 });
-      const shot = storeAgentShot(image, label);
+      const shot = storeAgentShot(image, label, Date.now(), phone);
       if (shot) agentEvent("screenshot", "Screenshot · " + shot.label, { shot: shot.id });
       return shot;
     } catch { return null; }
   }
-  async function captureReplyEvidence(page, label) {
+  async function captureReplyEvidence(page, label, phone = "") {
     if (
       process.env.SD_VISUAL_AI !== "1" ||
       (!process.env.SD_AI_GATEWAY_URL && (!process.env.OPENROUTER_API_KEY || !process.env.SD_VISION_MODEL))
@@ -612,7 +617,7 @@ export function webAgent({
       quality: 58,
       timeout: 8000,
     });
-    const shot = storeAgentShot(image, label);
+    const shot = storeAgentShot(image, label, Date.now(), phone);
     if (shot) agentEvent("screenshot", "Conversation screenshot sent for AI context", { shot: shot.id });
     return { mime: "image/jpeg", data: image.toString("base64") };
   }
@@ -656,7 +661,7 @@ export function webAgent({
           composerExpectedEmpty: !current.draft,
         },
         onScreenshot: (image) => {
-          const shot = storeAgentShot(image, label + " · AI visual check");
+          const shot = storeAgentShot(image, label + " · AI visual check", Date.now(), phone);
           if (shot) agentEvent("screenshot", "Screenshot sent for AI visual reading · " + label, { shot: shot.id });
         },
       });
@@ -1049,7 +1054,7 @@ export function webAgent({
       if (session || opening) throw Error("WhatsApp run became active.");
       eligible(lead.id, item.phone);
     }, lead.name);
-    const image = await captureReplyEvidence(tab, lead.name + " · follow-up review context");
+    const image = await captureReplyEvidence(tab, lead.name + " · follow-up review context", item.phone);
     let body;
     if (config.whatsappFollowupSource === "template") {
       body = String(config.whatsappFollowupMessage || "");
@@ -1566,7 +1571,7 @@ export function webAgent({
     let snap;
     t.status="Reading verified conversation";
     snap = await waitForStableChat(page, p, () => guard(s, t), t.name);
-    await captureAgentShot(page, t.name + " · loaded chat");
+    await captureAgentShot(page, t.name + " · loaded chat", p);
     for (let attempt = 0; attempt < 3; attempt++) {
       guard(s, t);
       try {
@@ -1576,7 +1581,7 @@ export function webAgent({
         if (attempt === 2 || /mismatch|conflicting numbers|Wrong browser origin/i.test(err.message)) throw err;
         log(t.name+" · Chat verification retry "+(attempt+1)+" · "+err.message.split("\n")[0]);
         if(attempt===0){
-          const plan=await visualPlan(page,{onScreenshot:(image)=>{const shot=storeAgentShot(image,t.name+" · visual check");if(shot)agentEvent("screenshot","Visual check screenshot · "+t.name,{shot:shot.id});}}).catch(()=>null);
+          const plan=await visualPlan(page,{onScreenshot:(image)=>{const shot=storeAgentShot(image,t.name+" · visual check",Date.now(),p);if(shot)agentEvent("screenshot","Visual check screenshot · "+t.name,{shot:shot.id});}}).catch(()=>null);
           if(plan){log(t.name+" · Visual observation · "+plan.action+" · "+plan.latest);agentEvent("observe","Visual check · "+plan.action+" · "+plan.latest+(plan.summary?" · "+plan.summary:""));guard(s,t);if(plan.action==='WAIT')await sleep(1000);}
         }
       }
@@ -1853,7 +1858,7 @@ export function webAgent({
           if (command) return { body: command, handoff: false };
           const rows = copied;
           const replyContext = await contextForReply(rows, model, () => guard(s, t));
-          const image = await captureReplyEvidence(page, t.name + " · customer message context");
+          const image = await captureReplyEvidence(page, t.name + " · customer message context", p);
           return suggest(replyContext, p, image);
         };
         const generate = async () => {
@@ -1948,7 +1953,7 @@ export function webAgent({
       t.status = "Waiting · reading loaded WhatsApp screenshot";
       snap = await verifyScreenshot(page, p, snap, () => guard(s, t), t.name);
     }
-    await captureAgentShot(page, t.name + " · before sending");
+    await captureAgentShot(page, t.name + " · before sending", p);
     t.cursor = await sendVisible(
       page,
       p,
@@ -1997,7 +2002,7 @@ export function webAgent({
       write({ ...fresh, stage: "Contacted" });
     event(t.id, t.name + " · Outgoing message visible on Web");
     log(t.name + " · Message visible in chat");
-    await captureAgentShot(page, t.name + " · message visible");
+    await captureAgentShot(page, t.name + " · message visible", p);
     t.reason="";
     t.status =
       s.auto || t.inbound
@@ -2181,7 +2186,7 @@ export function webAgent({
             if(t.sweep){log(t.name+" · scan failed · "+e.message.split("\n")[0].slice(0,150)+" · queued for next pass")}
             // Retry transient read failures only before any uncertain send.
             if(!s.cancel && !t.paused && !e.code?.startsWith?.("WA_") &&
-              /Conversation changed while reading|Conversation history gap|Conversation history incomplete|Waiting for chat header|Expected one message box|Right panel: #main not found|message row lacks stable ID|history still loading|cannot verify the chat|rejected text entry|did not open|locator.click: Timeout|could not verify newest|chat history cursor not verified|net::ERR/i.test(e.message) &&
+              /Conversation changed while reading|Conversation history gap|Conversation history incomplete|Waiting for chat header|Expected one message box|Right panel: #main not found|message row lacks stable ID|history still loading|cannot verify the chat|rejected text entry|did not open|locator.click: Timeout|could not verify newest|chat history cursor not verified|AI could not read a complete WhatsApp screenshot|AI screenshot reading and verified WhatsApp evidence disagree|WhatsApp did not settle after screenshot review|did not finish loading|net::ERR/i.test(e.message) &&
               !db.prepare("select 1 from web_log where phone=? and role='Attempt'").get(t.phone) && (t.readRetries||0)<2){
               s.current=null
               t.readRetries=(t.readRetries||0)+1;
@@ -2242,7 +2247,7 @@ export function webAgent({
               /(?:WhatsApp showed an unexpected dialog|Unexpected browser (?:alert|confirm|prompt) dialog|phone number[^.\n]{0,100}(?:isn't|is not)[^.\n]{0,80}WhatsApp)/i.test(reason);
             if (!cancelled) agentEvent("error", t.name + " · " + reason, { level: "error" });
             if (!cancelled && tab && !tab.isClosed()) {
-              const capture = captureAgentShot(tab, t.name + " · paused for review");
+              const capture = captureAgentShot(tab, t.name + " · paused for review", t.phone);
               if (unexpectedDialog) void capture.catch(() => {});
               else await capture;
             }

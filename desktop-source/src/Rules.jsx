@@ -4,7 +4,7 @@ import {api} from './lib'
 import {ask} from './popup'
 export function Rules(){
  const [d,D]=useState(),[status,S]=useState('')
- useEffect(()=>{api('sdRules',{}).then(D).catch(e=>S(e.message))},[])
+ useEffect(()=>{api('sdRules',{}).then(value=>{const identity=String(value.identity||'').replace(/\bAyesha\b/gi,'Arslan');D({...value,identity});if(identity!==value.identity)S('Assistant identity updated to Arslan · save rules')}).catch(e=>S(e.message))},[])
  if(!d)return <p>{status||'Reading rules…'}</p>
  const set=(k,v)=>{D({...d,[k]:v});S('Unsaved changes')}
  const field=(k,title,hint,n)=> <label style={{display:'grid',gap:6,marginBottom:18}}><b>{title}</b>{n<200?<input value={d[k]} maxLength={n} placeholder={hint} onChange={e=>set(k,e.target.value)}/>:<textarea rows={5} maxLength={n} value={d[k]} placeholder={hint} onChange={e=>set(k,e.target.value)}/>}</label>

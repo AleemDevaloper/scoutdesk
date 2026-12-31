@@ -38,6 +38,8 @@ export function reconcileAttempts(db, phone, rows, setStatus = () => {}, log = (
 
 export function ledger(db){
  db.exec(`CREATE TABLE IF NOT EXISTS chat_capture(phone TEXT,mid TEXT,at INTEGER,role TEXT,body TEXT,PRIMARY KEY(phone,mid));
+ CREATE TABLE IF NOT EXISTS chat_screenshots(id INTEGER PRIMARY KEY AUTOINCREMENT,phone TEXT NOT NULL,at INTEGER NOT NULL,label TEXT NOT NULL,image BLOB NOT NULL);
+ CREATE INDEX IF NOT EXISTS chat_screenshots_phone_at ON chat_screenshots(phone,at DESC);
  CREATE TABLE IF NOT EXISTS scan_progress(phone TEXT PRIMARY KEY, checked INTEGER);
  CREATE TABLE IF NOT EXISTS chat_order(phone TEXT,mid TEXT,pos INTEGER,PRIMARY KEY(phone,mid))`)
  const save=db.prepare(`insert into chat_capture values(?,?,?,?,?) on conflict(phone,mid) do update set body=excluded.body,role=excluded.role,at=excluded.at
@@ -45,6 +47,7 @@ export function ledger(db){
  const stamp=db.prepare('insert or replace into scan_progress values(?,?)')
  const position=db.prepare('insert or replace into chat_order values(?,?,?)')
  const stored=db.prepare('select c.mid as id,c.at,c.role,c.body from chat_capture c left join chat_order o on c.phone=o.phone and c.mid=o.mid where c.phone=? order by coalesce(o.pos,c.rowid)')
+ const saveShot=db.prepare('insert into chat_screenshots(phone,at,label,image) values(?,?,?,?)')
  return {
   capture(phone,rows){
    db.exec('savepoint capture')
@@ -64,6 +67,12 @@ export function ledger(db){
     stamp.run(phone,Date.now())
     db.exec('release capture')
    }catch(e){db.exec('rollback to capture; release capture');throw e}
+  },
+  captureShot(phone,image,label='WhatsApp conversation'){
+   if(!phone||!Buffer.isBuffer(image)||!image.length||image.length>700000)return
+   saveShot.run(phone,Date.now(),String(label).slice(0,160),image)
+   db.prepare('delete from chat_screenshots where id in (select id from chat_screenshots where phone=? order by at desc,id desc limit -1 offset 4)').run(phone)
+   db.prepare('delete from chat_screenshots where id in (select id from chat_screenshots order by at desc,id desc limit -1 offset 500)').run()
   },
   withHistory(phone,rows){
    if(!rows.length)return []

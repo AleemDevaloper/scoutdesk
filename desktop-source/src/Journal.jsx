@@ -38,13 +38,23 @@ export function Journal({ app }) {
         (r.name + " " + r.phone).toLowerCase().includes(q.toLowerCase()),
     ),
     lead = list.find((r) => r.id === id) || list[0];
+  async function removeConversation(row) {
+    if (!(await ask(`Delete the saved conversation and screenshots for ${row.name}? The lead will remain in your workspace.`))) return;
+    try { await api("webJournalDelete", { id: row.id }); R((current) => current.filter((item) => item.id !== row.id)); if (id === row.id) I(undefined); E(""); }
+    catch (error) { E(error.message); }
+  }
+  async function removeAll() {
+    if (!rows.length || !(await ask(`Delete all ${rows.length} saved conversations and their screenshots? Leads will remain in your workspace.`))) return;
+    try { await api("webJournalDeleteAll", {}); R([]); I(undefined); E(""); }
+    catch (error) { E(error.message); }
+  }
   return (
     <>
-      <h1>Conversations</h1>
+      <div className="jrHeading"><div><h1>Conversations</h1>
       <p>
         WhatsApp messages recorded by Scoutdesk · {rows.length} contacts ·{" "}
         {rows.reduce((a, b) => a + b.ai, 0)} AI replies
-      </p>
+      </p></div><Button disabled={!rows.length} action={removeAll}>Delete all conversations</Button></div>
       {err}
       <div className="jr card">
         <div className="jrSide">
@@ -62,19 +72,14 @@ export function Journal({ app }) {
             AI replied
           </label>
           {list.map((r) => (
-            <button
-              key={r.id}
-              aria-pressed={r === lead}
-              onClick={() => I(r.id)}
-            >
-              <strong>{r.name}</strong>
-              <small>
-                {r.role} · {r.body}
-              </small>
-              <small>
-                {r.n} messages · {r.ai} AI
-              </small>
-            </button>
+            <div className="jrConversation" key={r.id}>
+              <button className="jrConversationSelect" aria-pressed={r === lead} onClick={() => I(r.id)}>
+                <strong>{r.name}</strong>
+                <small>{r.role} · {r.body}</small>
+                <small>{r.n} messages · {r.ai} AI · {r.screenshots || 0} screenshots</small>
+              </button>
+              <button className="jrDelete" aria-label={`Delete conversation with ${r.name}`} title={`Delete conversation with ${r.name}`} onClick={() => removeConversation(r)}>Delete</button>
+            </div>
           ))}
         </div>
         {lead ? (
@@ -88,6 +93,7 @@ export function Journal({ app }) {
 }
 function Thread({ lead, app }) {
   const [log, L] = useState([]),
+    [shots, S] = useState([]),
     [older, B] = useState(false),
     [docs, D] = useState([]),
     [file, F] = useState(""),
@@ -106,6 +112,7 @@ function Thread({ lead, app }) {
           const anchor=old.findIndex(m=>m.seq===r.items[0]?.seq)
           return anchor>0?[...old.slice(0,anchor),...r.items]:r.items
         });
+        S(r.screenshots || []);
         if (!log.length) B(r.older);
         if (down) requestAnimationFrame(() => (el.scrollTop = el.scrollHeight));
       })
@@ -160,6 +167,7 @@ function Thread({ lead, app }) {
           </article>
         ))}
       </div>
+      {shots.length > 0 && <details className="jrScreenshots"><summary>Saved WhatsApp screenshots · {shots.length}</summary><div>{shots.map((shot) => <figure key={shot.id}><img src={shot.image} alt={`Saved chat screenshot: ${shot.label}`} loading="lazy"/><figcaption>{shot.label} · {new Date(shot.at).toLocaleString()}</figcaption></figure>)}</div></details>}
       {docs.length > 0 && (
         <div className="jrFile">
           <select

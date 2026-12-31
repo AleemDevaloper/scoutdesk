@@ -2,7 +2,7 @@ import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 const random = () => randomBytes(32).toString("hex");
 const rules = {
   sales:
-    "sdControl sdOperator webJournal webMemory webForget growth lead leadOptInConfirm leadOptInReset leadTrash leadTrashBulk book import draft draftDelete compose webHistory webPause webStatus claim release simulate",
+    "sdControl sdOperator webJournal webJournalDelete webJournalDeleteAll webMemory webForget growth lead leadOptInConfirm leadOptInReset leadTrash leadTrashBulk book import draft draftDelete compose webHistory webPause webStatus claim release simulate",
   outreach:
     "webDiagnostics webFindChat webReplyOnce webTypingTest webReconcile webAvailability webMode webBackground webCampaignPause send preview webOpen webClose webStart webPreview webStop webInbox webContinue webProbe webFrame webAgentActivity webCatchUp webCheckReplies webResumePreview webFollowupReview webFollowupSend webSendDocument",
   training:

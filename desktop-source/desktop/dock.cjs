@@ -22,7 +22,7 @@ module.exports = function dock(home, getWindow, getWorker, origin) {
   let mode;
   function switchMode(layout) {
     const child = getWorker();
-    if (child?.connected && (mode !== layout || layout === "front")) {
+    if (child?.connected && mode !== layout) {
       child.send({ marker, layout });
       mode = layout;
     }
@@ -58,8 +58,13 @@ module.exports = function dock(home, getWindow, getWorker, origin) {
     }
     if (!win.contentView.children.includes(view))
       win.contentView.addChildView(view);
-    view.setBounds({ x, y, width: w, height: h });
-    view.webContents.setZoomFactor(Math.max(0.64, Math.min(1, w / 940)));
+    const bounds = { x, y, width: w, height: h };
+    const old = view.getBounds();
+    if (old.x !== x || old.y !== y || old.width !== w || old.height !== h)
+      view.setBounds(bounds);
+    const zoom = Math.max(0.64, Math.min(1, w / 940));
+    if (Math.abs(view.webContents.getZoomFactor() - zoom) > 0.015)
+      view.webContents.setZoomFactor(zoom);
     view.setVisible(true);
     switchMode("front");
   }

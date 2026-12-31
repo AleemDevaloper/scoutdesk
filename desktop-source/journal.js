@@ -24,6 +24,23 @@ export function thread(db,phone){
  return [...extra.filter(m=>m.at<first),...synced,...extra.filter(m=>m.at>=first)]
 }
 export function journal(db,leads,input){
+ if(input.deleteAll){
+  db.exec('delete from web_log;delete from chat_capture;delete from chat_screenshots;delete from scan_progress;delete from whatsapp_status;')
+  return {deleted:true,all:true}
+ }
+ if(input.deleteId){
+  const lead=leads.find(item=>item.id===Number(input.deleteId)&&!item.deletedAt)
+  if(!lead?.phone)throw Error('Conversation unavailable')
+  const remove=db.transaction(()=>{
+   db.prepare('delete from web_log where phone=?').run(lead.phone)
+   db.prepare('delete from chat_capture where phone=?').run(lead.phone)
+   db.prepare('delete from chat_screenshots where phone=?').run(lead.phone)
+   db.prepare('delete from scan_progress where phone=?').run(lead.phone)
+   db.prepare('delete from whatsapp_status where phone=?').run(lead.phone)
+  })
+  remove()
+  return {deleted:true,id:lead.id}
+ }
  const contacts=new Map(leads.filter(l=>l.phone&&!l.deletedAt).map(l=>[l.phone,l]))
  if(input.id){
    const l=leads.find(l=>l.id===Number(input.id)&&!l.deletedAt)
@@ -31,7 +48,8 @@ export function journal(db,leads,input){
    const rows=thread(db,l.phone)
    const end=input.before?rows.findIndex(m=>m.seq===input.before):rows.length
    if(end<0)return {older:false,items:[]}
-   return {older:end>100,items:rows.slice(Math.max(0,end-100),end)}
+   const screenshots=db.prepare('select id,at,label,image from chat_screenshots where phone=? order by at desc,id desc limit 4').all(l.phone).map(row=>({id:row.id,at:row.at,label:row.label,image:'data:image/jpeg;base64,'+Buffer.from(row.image).toString('base64')}))
+   return {older:end>100,items:rows.slice(Math.max(0,end-100),end),screenshots}
  }
  const capture=db.prepare("select 1 from sqlite_master where name='chat_capture'").get()
  const phones=db.prepare('select distinct phone from web_log'+(capture?' union select phone from chat_capture':'')).all()
@@ -40,7 +58,8 @@ export function journal(db,leads,input){
    if(!l)return []
    const items=thread(db,phone),last=items.at(-1)
    if(!last)return []
-   return [{phone,id:l.id,name:l.name,at:last.at,role:last.role,body:last.body.slice(0,130),n:items.length,ai:items.filter(m=>m.role==='AI').length}]
+   const shots=db.prepare('select count(*) n from chat_screenshots where phone=?').get(phone).n
+   return [{phone,id:l.id,name:l.name,at:last.at,role:last.role,body:last.body.slice(0,130),n:items.length,ai:items.filter(m=>m.role==='AI').length,screenshots:shots}]
  }).sort((a,b)=>b.at-a.at)
 }
 // Narrow the workspace snapshot to a named customer without handing the model SQL access.

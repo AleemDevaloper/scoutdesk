@@ -3362,8 +3362,12 @@ body.sidebarCollapsed #navigation:not(.expanded) {
   overflow-x: hidden;
 }
 body.sidebarCollapsed #navigation:not(.expanded) h2 {
+  display: grid;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 10px;
   width: 52px;
-  margin-inline: 0;
+  margin: 0 0 10px;
   justify-content: center;
 }
 body.sidebarCollapsed #navigation:not(.expanded) h2 > img {
@@ -3377,16 +3381,15 @@ body.sidebarCollapsed #navigation:not(.expanded) footer {
   display: none;
 }
 body.sidebarCollapsed #navigation:not(.expanded) .sidebarToggle {
-  position: absolute;
-  top: 64px;
-  right: 20px;
+  position: static;
+  margin: 0;
   width: 32px;
   height: 32px;
   background: #1a2d48;
 }
 body.sidebarCollapsed #navigation:not(.expanded) nav {
   width: 52px;
-  margin-top: 32px;
+  margin-top: 0;
 }
 body.sidebarCollapsed #navigation:not(.expanded) nav button {
   width: 52px;
@@ -4753,17 +4756,20 @@ button.sdSwitch[aria-checked="true"] {
 }
 
 .jr{display:grid;grid-template-columns:minmax(200px,29%) minmax(0,1fr);padding:0;overflow:hidden;}
+.jrHeading{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:14px}.jrHeading h1,.jrHeading p{margin-bottom:4px}
 .jrSide,.jr section{padding:18px;min-width:0;overflow-wrap:anywhere;}
 .jrSide{border-right:1px solid light-dark(#dde5f0, #243142);max-height:78vh;overflow:auto;}
 .jrSide label{display:block;margin:14px 0;}
-.jrSide button{display:grid;text-align:left;width:100%;gap:6px;padding:14px;border:0;background:white;color:light-dark(#142744, #a9bcdb);border-radius:10px;}
+.jrConversation{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:6px;margin:8px 0}.jrSide button.jrConversationSelect{display:grid;text-align:left;min-width:0;width:100%;gap:6px;padding:14px;border:0;background:white;color:light-dark(#142744, #a9bcdb);border-radius:10px;}
 .jrSide button[aria-pressed=true]{background:light-dark(#e7f0ff, #152847);color:light-dark(#1747b5, #93abe2);}
+.jrSide button.jrDelete{width:auto;min-width:64px;padding:8px;border:1px solid #fecaca;background:#fff1f2;color:#b42332;border-radius:10px;font-size:12px}.jrSide button.jrDelete:hover{background:#ffe4e6;color:#9f1239}
 .jr small{display:block;color:light-dark(#506886, #adb9c7);font-size:12px;margin-bottom:5px;}
 .jrSide small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
 .jrLog,.jrPreview{background:light-dark(#f3f6fb, #1c283d);overflow:auto;height:48vh;border-radius:14px;padding:16px;margin:14px 0;white-space:pre-wrap;overflow-wrap:anywhere;}
 .jrLog article{width:fit-content;max-width:85%;background:light-dark(#deebff, #152a4a);margin:0 0 12px auto;padding:12px 15px;border-radius:16px 16px 2px 16px;line-height:1.55;}
 .jrLog article[data-role=Customer]{background:white;margin-left:0;border-radius:16px 16px 16px 2px;}
 .jrLog article[data-role=Attempt]{background:light-dark(#fff1cc, #504017);}
+.jrScreenshots{margin:16px 0;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.jrScreenshots>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px}.jrScreenshots figure{margin:0;min-width:0}.jrScreenshots img{display:block;width:100%;max-height:250px;object-fit:contain;background:#0f172a;border-radius:10px}.jrScreenshots figcaption{margin-top:6px;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
 .jrFile,.training-document-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;}
 .jrFile select{flex:1;min-width:140px;}
 .jr summary{cursor:pointer;font-weight:600;}
@@ -4989,7 +4995,7 @@ body :is(button,input,textarea,select,a):focus-visible{outline:2px solid var(--b
 .ws-settings .ws-settings-nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 16px;margin:18px 0 28px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow-card)}
 .ws-settings .ws-settings-nav>span{margin:0 8px 0 0;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
 .ws-settings .ws-settings-nav button{width:auto;max-width:100%;flex:0 1 auto;justify-content:center;min-height:36px;padding:7px 12px;border-radius:10px;font-size:12px;font-weight:650;white-space:nowrap}
-.wa-opening-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 20px}
+.wa-opening-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:20px 0 26px;padding:4px 0}
 .wa-opening-actions>button{flex:0 0 auto}
 .ws-settings .ws-block{scroll-margin-top:24px}
 .ws-settings .ws-block-head{align-items:end;margin-bottom:16px}

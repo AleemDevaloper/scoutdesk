@@ -24,7 +24,7 @@ function AgentPanel({ agent, shot, aiState }) {
       } catch {
         if (alive) F("");
       } finally {
-        if (alive) t = setTimeout(poll, 1500);
+        if (alive) t = setTimeout(poll, 4000);
       }
     }
     poll();

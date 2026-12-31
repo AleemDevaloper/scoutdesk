@@ -356,7 +356,10 @@ const approvals = new Map();
 async function action(a, x, me = { name: "system" }) {
   if (["webReconcile","webAvailability", "webMode"].includes(a)) users.check(me, "lead");
   if (["webFindChat","webReplyOnce","webTypingTest"].includes(a)) users.check(me,"webJournal");
-  if (a === "webJournal") return journal(db, all(), x);
+  if (["webJournal", "webJournalDelete", "webJournalDeleteAll"].includes(a)) {
+    if (a !== "webJournal") users.check(me, "webJournal");
+    return journal(db, all(), a === "webJournalDelete" ? { deleteId: x.id } : a === "webJournalDeleteAll" ? { deleteAll: true } : x);
+  }
   if (a === "webSendDocument") {
     users.check(me, "training");
     users.check(me, "sales");
