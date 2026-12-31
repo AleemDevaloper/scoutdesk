@@ -1,0 +1,2 @@
+Scoutdesk-1.0-Setup.exe filter=lfs diff=lfs merge=lfs -text
+Scoutdesk-Setup-x64.exe filter=lfs diff=lfs merge=lfs -text
