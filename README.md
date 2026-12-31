@@ -23,4 +23,5 @@ The Vite application is the active frontend. It provides the public pages, `/dow
 
 ## Desktop installer
 
-The current Windows installer is about 252 MB and exceeds GitHub's 100 MB per-file Git limit. Publish it as a GitHub Release asset and include its SHA-256 from `Scoutdesk-Setup-x64.release.json`; do not add the `.exe` to normal Git history. Unsigned builds are for local testing only.
+The current Windows installer is about 252 MB. The versioned setup is tracked with Git LFS and published as a GitHub Release asset. Install Git LFS before cloning/pulling so the `.exe` is hydrated; verify it against `Scoutdesk-Setup-x64.release.json` and `SHA256.txt`. Unsigned builds are for local testing only.
+

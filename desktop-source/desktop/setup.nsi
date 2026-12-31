@@ -113,7 +113,6 @@ VIAddVersionKey /LANG=1033 "Comments" "Scoutdesk Desktop ${APP_VERSION} - Window
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_LICENSE "license.txt"
 !insertmacro MUI_PAGE_COMPONENTS
-!define MUI_PAGE_CUSTOMFUNCTION_LEAVE CloseScoutdeskBeforeInstall
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -154,14 +153,32 @@ sameVersion:
   Abort "Setup was cancelled. Your existing installation was not changed."
 
 initDone:
+  ; Silent upgrades skip wizard pages, so close/check the app here for both
+  ; interactive and silent runs. Only existing installations reach this path.
+  StrCmp $R0 "" initComplete
+  Call CloseScoutdeskBeforeInstall
+initComplete:
 FunctionEnd
 
-; Close the old app after the user confirms the destination, before NSIS copies
-; files that Electron otherwise keeps locked (for example locales\en-US.pak).
+; Close the old app before NSIS copies files Electron otherwise keeps locked.
+; A process running at a higher Windows integrity level cannot be terminated by
+; a per-user setup; stop here with a retry prompt instead of showing file errors.
 Function CloseScoutdeskBeforeInstall
+closeRetry:
   MessageBox MB_OK|MB_ICONINFORMATION "Scoutdesk will close now so Setup can safely update its files. Your workspace data is kept."
   ExecWait '"$SYSDIR\taskkill.exe" /F /T /IM ${APP_EXE}' $0
-  Sleep 1200
+  Sleep 1000
+  nsExec::ExecToStack '"$SYSDIR\tasklist.exe" /FI "IMAGENAME eq ${APP_EXE}" /NH'
+  Pop $R0
+  Pop $R1
+  StrCpy $R2 $R1 13
+  StrCmp $R2 "${APP_EXE}" closeFailed closeDone
+closeFailed:
+  IfSilent closeAbort
+  MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Setup could not close Scoutdesk. Close it manually, then select Retry. This can happen when Scoutdesk is running with administrator permissions." IDRETRY closeRetry
+closeAbort:
+  Abort "Close Scoutdesk before Setup can replace its program files."
+closeDone:
 FunctionEnd
 
 ; ------------------------------- Install sections -------------------------------
