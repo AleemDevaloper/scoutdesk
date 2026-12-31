@@ -94,6 +94,10 @@ VIAddVersionKey /LANG=1033 "Comments" "Scoutdesk Desktop ${APP_VERSION} - Window
 ; Progress page
 !define MUI_INSTFILESPAGE_COLORS "F1F5F9 0B1221"
 !define MUI_INSTFILESPAGE_PROGRESSBAR colored
+!define MUI_INSTFILESPAGE_FINISHHEADER_TEXT "Scoutdesk Desktop is ready"
+!define MUI_INSTFILESPAGE_FINISHHEADER_SUBTEXT "Your private workspace is installed on this PC."
+!define MUI_INSTFILESPAGE_ABORTHEADER_TEXT "Setup was cancelled"
+!define MUI_INSTFILESPAGE_ABORTHEADER_SUBTEXT "Your workspace data has been kept."
 
 ; Finish page
 !define MUI_FINISHPAGE_NOREBOOTSUPPORT
@@ -114,7 +118,9 @@ VIAddVersionKey /LANG=1033 "Comments" "Scoutdesk Desktop ${APP_VERSION} - Window
 !insertmacro MUI_PAGE_LICENSE "license.txt"
 !insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW InstallProgressPageShow
 !insertmacro MUI_PAGE_INSTFILES
+!undef MUI_PAGE_CUSTOMFUNCTION_SHOW
 !insertmacro MUI_PAGE_FINISH
 
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -122,6 +128,12 @@ VIAddVersionKey /LANG=1033 "Comments" "Scoutdesk Desktop ${APP_VERSION} - Window
 !insertmacro MUI_UNPAGE_FINISH
 
 !insertmacro MUI_LANGUAGE "English"
+
+; The install page keeps NSIS's native, cancellable file progress control while
+; branding its header and retaining the dark splash palette used on the welcome page.
+Function InstallProgressPageShow
+  !insertmacro MUI_HEADER_TEXT "Installing Scoutdesk Desktop" "Preparing your local sales workspace"
+FunctionEnd
 
 ; --------------------------- Finish page artwork ---------------------------
 ; The welcome and finish screens both use 164x314 bitmaps; swap in the "ALL SET"

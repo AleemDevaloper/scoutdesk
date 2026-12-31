@@ -3389,12 +3389,15 @@ body.sidebarCollapsed #navigation:not(.expanded) .sidebarToggle {
 }
 body.sidebarCollapsed #navigation:not(.expanded) nav {
   width: 52px;
-  margin-top: 0;
+  margin-top: 12px;
 }
 body.sidebarCollapsed #navigation:not(.expanded) nav button {
+  display: grid;
+  place-items: center;
   width: 52px;
   min-height: 44px;
-  padding: 12px 16px;
+  padding: 0;
+  gap: 0;
   justify-content: center;
   overflow: hidden;
   font-size: 0;
@@ -3404,6 +3407,7 @@ body.sidebarCollapsed #navigation:not(.expanded) nav button svg {
   width: 20px;
   height: 20px;
   flex: 0 0 auto;
+  margin: 0;
 }
 body.sidebarCollapsed main {
   margin-left: 72px;
@@ -4935,6 +4939,21 @@ nav.tabs7 button[aria-pressed=true]{background:white;color:#164ccc;box-shadow:0 
 .trashDanger { background:light-dark(#b4233b, #dd97a3)!important; color:white!important; }
 :focus-visible { outline:2px solid #7299ff; outline-offset:3px; }
 @media(prefers-reduced-motion:reduce){#navigation,main {transition:none!important;}}
+
+/* Final collapsed-rail alignment: reset inherited nav button padding/gap so
+   the SVG itself, rather than the icon-plus-empty-label group, is centered. */
+body.sidebarCollapsed #navigation:not(.expanded) h2 { margin-bottom: 18px; }
+body.sidebarCollapsed #navigation:not(.expanded) nav button {
+  display: grid !important;
+  grid-template-columns: 1fr;
+  place-items: center;
+  gap: 0 !important;
+  padding: 0 !important;
+}
+body.sidebarCollapsed #navigation:not(.expanded) nav button svg {
+  justify-self: center;
+  margin: 0 !important;
+}
 
 /* Scoutdesk Prism — component-specific themes */
 :root {color-scheme:light;--ink:#18243c;--muted:#52647d;--canvas:#f1f4fa;--surface:#fff;--line:#dce4ef;--soft:#f6f8fc;--field:#fff;--primary:#4b46d4;--primary-hover:#3935b5;--shadow-card:0 3px 12px #24365b0b,0 1px 2px #24365b09;--green-900:var(--primary);--accentBlue:var(--primary);--good:#08765e;--good-bg:#def8ed;--warning:#92520a;--warning-bg:#fff0d4;--bad:#b42345;--bad-bg:#ffe5ed;--purple:#7143bd;--purple-bg:#f1e8ff;--blue:#315ac4;--blue-bg:#e7eeff;}
