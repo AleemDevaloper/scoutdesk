@@ -1,0 +1,98 @@
+SCOUTDESK DESKTOP - SOFTWARE LICENCE AGREEMENT
+Version 1.0
+
+Publisher: Muhammad Aleem ("the Publisher", "we", "us")
+Product:   Scoutdesk Desktop, including the Scoutdesk local worker, desktop shell
+           and bundled components ("the Software")
+
+By installing, copying or using the Software you agree to this agreement. If you
+do not agree, do not install or use the Software. If you install the Software on
+behalf of an organisation, you confirm that you are authorised to accept this
+agreement for that organisation.
+
+1. LICENCE GRANT
+   We grant you a personal, non-exclusive, non-transferable, revocable licence to
+   install and use the Software on Windows computers that your organisation is
+   authorised to use, strictly within the subscription, licence key, user limit
+   and device limit assigned to your organisation.
+
+2. ACTIVATION AND SUBSCRIPTION
+   The Software requires activation with a Scoutdesk account, a licence key or a
+   guided demonstration. Activation, validation and renewal use the Scoutdesk
+   licensing service. Expiry, suspension or revocation of your subscription may
+   place the Software into a restricted, read-only mode. Expiry never deletes
+   your local data. You agree not to bypass, disable or tamper with activation,
+   licence checks, device binding, signed licence leases or update verification.
+
+3. YOUR DATA STAYS ON YOUR COMPUTER
+   Your leads, contacts, customers, WhatsApp conversations, campaigns, bookings,
+   sales, notes, follow-ups, AI conversation history, settings and local usage
+   records are stored in a local SQLite database in your Windows user profile.
+   The Software does not upload this business data to the licensing service.
+   When you use the Scoutdesk AI gateway, only the conversation context needed
+   for that request is sent to the gateway and the selected AI provider; usage
+   metadata (provider, model, token counts, estimated cost, time, status) is
+   recorded for billing and allowances. You are responsible for your own
+   backups, for export files, and for access to your Windows user account and
+   computer. Local data is protected by Windows user-profile permissions and
+   encrypted backups, but no local storage is impossible to access or copy.
+
+4. ACCEPTABLE USE
+   You will not use the Software to send unsolicited messages, break WhatsApp or
+   other provider terms, infringe rights, break the law, or attempt to gain
+   unauthorised access to the licensing service, other organisations' data or
+   AI provider credentials. Automation of WhatsApp Web is unofficial and may be
+   limited or interrupted by WhatsApp or Meta at any time.
+
+5. THIRD-PARTY SERVICES AND COMPONENTS
+   The Software integrates with third-party services you choose to use
+   (including WhatsApp, AI providers, payment providers and update services),
+   each governed by its own terms and privacy policy. The Software includes
+   open-source components (including Electron, Chromium and Node.js); their
+   licence texts are installed with the Software in LICENSE and
+   LICENSES.chromium.html. Nothing in this agreement limits your rights under
+   those open-source licences.
+
+6. UPDATES
+   Updates are delivered only from a signed update manifest published by the
+   Publisher. Mandatory updates may be required to continue using the Software.
+   You may decline optional updates; the Publisher may stop supporting older
+   versions.
+
+7. INTELLECTUAL PROPERTY
+   The Software is licensed, not sold. The Publisher and its licensors retain all
+   rights, title and interest in the Software, including its interface, brand
+   and documentation. You may not reverse engineer, decompile, resell, sublicense
+   or redistribute the Software except as permitted by law or by a written
+   agreement with the Publisher.
+
+8. DISCLAIMER
+   To the maximum extent permitted by law, the Software is provided "AS IS"
+   without warranties of any kind, express or implied, including fitness for a
+   particular purpose, accuracy of AI-generated content, or uninterrupted
+   availability of WhatsApp Web or third-party providers. You are responsible
+   for reviewing AI-generated messages before sending them.
+
+9. LIMITATION OF LIABILITY
+   To the maximum extent permitted by law, the Publisher is not liable for any
+   indirect, incidental, special or consequential damages, or for loss of
+   profits, data or business, arising from use of or inability to use the
+   Software. Nothing in this agreement excludes liability that cannot lawfully
+   be excluded.
+
+10. TERMINATION
+    This licence ends when your subscription ends, when it is terminated for
+    breach of this agreement, or when you uninstall the Software. On termination
+    you must stop using the Software. Sections 3, 4, 7, 8, 9 and 11 survive.
+
+11. GOVERNING LAW
+    This agreement is governed by the laws of the Islamic Republic of Pakistan.
+    Disputes are subject to the exclusive jurisdiction of the courts of Pakistan,
+    unless mandatory consumer law in your country gives you other rights.
+
+12. CONTACT
+    Publisher: Muhammad Aleem - https://aleemdev.vercel.app/
+
+NOTE FOR DEPLOYMENTS: this text is the installer's licence agreement template.
+Have it reviewed by qualified legal counsel for your jurisdiction before
+commercial distribution.

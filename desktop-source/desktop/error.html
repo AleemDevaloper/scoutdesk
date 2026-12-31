@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scoutdesk · Connection Issue</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: #080D19;
+    color: #F1F5F9;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(ellipse 70% 50% at 20% 20%, rgba(239, 68, 68, 0.16), transparent 55%),
+      radial-gradient(ellipse 60% 45% at 85% 80%, rgba(37, 99, 235, 0.18), transparent 55%),
+      #080D19;
+  }
+  .card {
+    position: relative;
+    width: min(500px, calc(100vw - 36px));
+    padding: 36px 34px 28px;
+    border-radius: 22px;
+    background: rgba(17, 27, 46, 0.84);
+    border: 1px solid rgba(239, 68, 68, 0.28);
+    box-shadow: 0 28px 80px rgba(2, 6, 23, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(20px);
+    text-align: center;
+  }
+  .card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    border-radius: 22px 22px 0 0;
+    background: linear-gradient(90deg, transparent, #EF4444, #F59E0B, transparent);
+  }
+  .icon {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 18px;
+    border-radius: 18px;
+    display: grid;
+    place-items: center;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(239, 68, 68, 0.34);
+    color: #F87171;
+  }
+  .code {
+    display: inline-block;
+    padding: 3px 10px;
+    margin-bottom: 10px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #FCA5A5;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.26);
+  }
+  h1 { margin: 0 0 8px; font-size: 22px; letter-spacing: -0.02em; }
+  p { margin: 0 0 18px; color: #94A3B8; font-size: 13.5px; line-height: 1.55; }
+  .hint {
+    text-align: left;
+    padding: 12px 14px;
+    margin: 0 0 22px;
+    border-radius: 12px;
+    background: rgba(8, 13, 25, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    font-size: 12px;
+    color: #CBD5E1;
+    line-height: 1.55;
+  }
+  .hint strong { color: #F1F5F9; display: block; margin-bottom: 4px; }
+  .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  button {
+    cursor: pointer;
+    min-height: 40px;
+    padding: 9px 18px;
+    border-radius: 10px;
+    font: 650 13px/1.2 "Inter", "Segoe UI", system-ui, sans-serif;
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    background: rgba(30, 41, 59, 0.8);
+    color: #F1F5F9;
+    transition: transform 120ms ease, filter 140ms ease, background 140ms ease;
+  }
+  button:hover { background: rgba(51, 65, 85, 0.9); }
+  button.primary {
+    background: linear-gradient(135deg, #2563EB 0%, #6D28D9 65%, #8B5CF6 100%);
+    border-color: rgba(147, 197, 253, 0.3);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+  }
+  button.primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+</style>
+</head>
+<body>
+  <main class="card" role="alert">
+    <div class="icon" aria-hidden="true">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
+        <path d="M12 9v4M12 17h.01"/>
+      </svg>
+    </div>
+    <span class="code" id="errCode">WORKER OFFLINE · PORT 4719</span>
+    <h1 id="errTitle">Scoutdesk couldn’t connect</h1>
+    <p id="errDesc">The local background worker stopped or another Scoutdesk instance is already using port 4719.</p>
+    <div class="hint">
+      <strong>Quick recovery steps</strong>
+      1. Click Retry to reconnect to the local workspace.<br>
+      2. If it keeps failing, right-click the Scoutdesk tray icon and choose <em>Restart worker</em>.<br>
+      3. Close any duplicate Scoutdesk window or old server process.
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="location.href='http://127.0.0.1:4719/'">Retry connection</button>
+      <button onclick="location.reload()">Refresh</button>
+    </div>
+  </main>
+  <script>
+    const q = new URLSearchParams(location.search);
+    if (q.get("code")) document.getElementById("errCode").textContent = q.get("code");
+    if (q.get("title")) document.getElementById("errTitle").textContent = q.get("title");
+    if (q.get("detail")) document.getElementById("errDesc").textContent = q.get("detail");
+  </script>
+</body>
+</html>

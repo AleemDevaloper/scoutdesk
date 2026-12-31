@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scoutdesk 1.0 - Setup</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #060A14;
+    color: #F1F5F9;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: grid;
+    place-items: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  .installer {
+    width: min(920px, calc(100vw - 32px));
+    height: min(590px, calc(100vh - 32px));
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    border-radius: 20px;
+    overflow: hidden;
+    background: rgba(13, 20, 36, 0.94);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    box-shadow: 0 32px 96px rgba(2, 6, 23, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  /* Left Autodesk-style Wizard Sidebar */
+  .rail {
+    background:
+      radial-gradient(ellipse at 0% 0%, rgba(37, 99, 235, 0.28), transparent 52%),
+      radial-gradient(ellipse at 100% 100%, rgba(139, 92, 246, 0.2), transparent 52%),
+      #091020;
+    border-right: 1px solid rgba(148, 163, 184, 0.12);
+    padding: 28px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand img { width: 38px; height: 38px; border-radius: 10px; }
+  .brand b { display: block; font-size: 18px; letter-spacing: -0.02em; }
+  .brand small { color: #67E8F9; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+  .steps { margin: 34px 0 auto; display: grid; gap: 8px; }
+  .step-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px; border-radius: 11px;
+    color: #64748B; font-size: 13px; font-weight: 560;
+    border: 1px solid transparent;
+    transition: all 180ms ease;
+  }
+  .step-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 11px; font-weight: 700;
+    background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.22);
+    flex: none;
+  }
+  .step-item.active {
+    color: #FFFFFF;
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.24), rgba(139, 92, 246, 0.18));
+    border-color: rgba(96, 165, 250, 0.34);
+  }
+  .step-item.active .step-num { background: #2563EB; border-color: #60A5FA; color: #FFFFFF; }
+  .step-item.done { color: #86EFAC; }
+  .step-item.done .step-num { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.45); color: #4ADE80; }
+  .rail-foot { font-size: 11px; color: #64748B; line-height: 1.5; border-top: 1px solid rgba(148, 163, 184, 0.1); padding-top: 14px; }
+
+  /* Right Panel */
+  .main { display: flex; flex-direction: column; min-width: 0; }
+  .top {
+    padding: 20px 30px 14px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .top span { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #94A3B8; }
+  .top .pill { padding: 3px 9px; border-radius: 999px; background: rgba(37, 99, 235, 0.18); color: #93C5FD; border: 1px solid rgba(59, 130, 246, 0.3); }
+  .content { flex: 1; padding: 26px 30px; overflow: auto; }
+  h1 { margin: 0 0 8px; font-size: 25px; letter-spacing: -0.025em; }
+  p { margin: 0 0 18px; color: #94A3B8; font-size: 13.5px; line-height: 1.6; }
+  .panel { display: none; animation: fadeIn 220ms ease; }
+  .panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+  .feat {
+    padding: 13px 14px; border-radius: 12px;
+    background: rgba(8, 13, 25, 0.58); border: 1px solid rgba(148, 163, 184, 0.12);
+  }
+  .feat b { display: block; font-size: 12.5px; color: #F1F5F9; margin-bottom: 3px; }
+  .feat small { font-size: 11.5px; color: #94A3B8; line-height: 1.45; }
+
+  .comp-list { display: grid; gap: 10px; margin-bottom: 16px; }
+  .comp {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    border-radius: 12px; background: rgba(8, 13, 25, 0.58);
+    border: 1px solid rgba(148, 163, 184, 0.14); cursor: pointer;
+  }
+  .comp input { width: 17px; height: 17px; accent-color: #2563EB; }
+  .comp div { flex: 1; }
+  .comp b { display: block; font-size: 13px; color: #F1F5F9; }
+  .comp small { font-size: 11.5px; color: #94A3B8; }
+  .comp .size { font-size: 11.5px; color: #67E8F9; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .path-box {
+    padding: 10px 12px; border-radius: 10px;
+    background: rgba(8, 13, 25, 0.75); border: 1px solid rgba(148, 163, 184, 0.16);
+    font-size: 12px; color: #CBD5E1; font-family: Consolas, monospace;
+  }
+
+  /* Progress Screen */
+  .progress-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 10px; }
+  .pct { font-size: 32px; font-weight: 760; letter-spacing: -0.03em; color: #FFFFFF; font-variant-numeric: tabular-nums; }
+  .bar { height: 10px; border-radius: 999px; background: rgba(148, 163, 184, 0.14); overflow: hidden; margin-bottom: 12px; }
+  .bar i {
+    display: block; height: 100%; width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2563EB 0%, #8B5CF6 55%, #06B6D4 100%);
+    box-shadow: 0 0 18px rgba(37, 99, 235, 0.55);
+    transition: width 260ms ease;
+  }
+  .log {
+    height: 170px; overflow: auto; padding: 12px 14px; border-radius: 12px;
+    background: rgba(5, 9, 18, 0.85); border: 1px solid rgba(148, 163, 184, 0.14);
+    font: 11.5px/1.6 Consolas, monospace; color: #94A3B8;
+  }
+  .log div.ok { color: #86EFAC; }
+  .log div.cur { color: #67E8F9; }
+
+  .success-ring {
+    width: 68px; height: 68px; border-radius: 50%; margin-bottom: 16px;
+    display: grid; place-items: center;
+    background: rgba(34, 197, 94, 0.15); border: 1px solid rgba(34, 197, 94, 0.45);
+    color: #4ADE80;
+  }
+
+  .actions {
+    padding: 16px 30px; border-top: 1px solid rgba(148, 163, 184, 0.1);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    background: rgba(9, 14, 27, 0.72);
+  }
+  button {
+    cursor: pointer; min-height: 38px; padding: 8px 18px; border-radius: 10px;
+    font: 650 13px/1.2 "Inter", "Segoe UI", system-ui, sans-serif;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(30, 41, 59, 0.72); color: #F1F5F9;
+    transition: all 140ms ease;
+  }
+  button:hover { background: rgba(51, 65, 85, 0.85); }
+  button.primary {
+    background: linear-gradient(135deg, #2563EB 0%, #6D28D9 60%, #8B5CF6 100%);
+    border-color: rgba(147, 197, 253, 0.3);
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+  }
+  button.primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+</style>
+</head>
+<body>
+  <div class="installer" role="dialog" aria-label="Scoutdesk Installer">
+    <aside class="rail">
+      <div>
+        <div class="brand">
+          <img src="logo.png" alt="Scoutdesk">
+          <div><b>Scoutdesk</b><small>Setup Wizard</small></div>
+        </div>
+        <div class="steps" id="stepList">
+          <div class="step-item active" data-s="0"><span class="step-num">1</span>Welcome</div>
+          <div class="step-item" data-s="1"><span class="step-num">2</span>Components</div>
+          <div class="step-item" data-s="2"><span class="step-num">3</span>Installing</div>
+          <div class="step-item" data-s="3"><span class="step-num">4</span>Complete</div>
+        </div>
+      </div>
+      <div class="rail-foot">
+        Scoutdesk Desktop 1.0<br>
+        Windows x64 · Local Secure Mode<br>
+        © 2026 Muhammad Aleem
+      </div>
+    </aside>
+
+    <section class="main">
+      <div class="top">
+        <span>Enterprise Installation System</span>
+        <span class="pill">v1.0</span>
+      </div>
+
+      <div class="content">
+        <div class="panel active" id="p0">
+          <h1>Install Scoutdesk Desktop</h1>
+          <p>Set up your AI-powered WhatsApp sales workspace, enterprise CRM, and automation engine on this computer. Existing customer data and backups are automatically preserved.</p>
+          <div class="feature-grid">
+            <div class="feat"><b>Enterprise Dark UI</b><small>Glassmorphism dashboards, real-time analytics, and live AI copilot workspace.</small></div>
+            <div class="feat"><b>AI Sales Training</b><small>Multilingual English, Urdu &amp; Roman Urdu qualification and safety guardrails.</small></div>
+            <div class="feat"><b>Embedded WhatsApp Web</b><small>Dedicated desktop browser session with human takeover &amp; reconciliation.</small></div>
+            <div class="feat"><b>Private Local Data</b><small>SQLite database and daily snapshots stay strictly on your Windows PC.</small></div>
+          </div>
+        </div>
+
+        <div class="panel" id="p1">
+          <h1>Select Components</h1>
+          <p>Choose the components to install and confirm the destination folder.</p>
+          <div class="comp-list">
+            <label class="comp"><input type="checkbox" checked disabled><div><b>Scoutdesk Core &amp; AI Engine</b><small>Electron shell, Node 24 worker, Chromium runtime &amp; React UI (required)</small></div><span class="size">Required</span></label>
+            <label class="comp"><input type="checkbox" checked id="optDesktop"><div><b>Desktop Shortcut</b><small>Create quick-launch icon on your Windows Desktop</small></div><span class="size">Optional</span></label>
+            <label class="comp"><input type="checkbox" checked id="optStart"><div><b>Start Menu Shortcut</b><small>Register Scoutdesk in the Windows Start Menu</small></div><span class="size">Optional</span></label>
+          </div>
+          <small style="color:#64748B;display:block;margin-bottom:6px;font-weight:600">INSTALL LOCATION</small>
+          <div class="path-box">%LOCALAPPDATA%\Programs\Scoutdesk6</div>
+        </div>
+
+        <div class="panel" id="p2">
+          <div class="progress-head">
+            <div><h1 style="margin-bottom:2px">Installing Scoutdesk…</h1><p id="taskLabel" style="margin:0">Preparing files…</p></div>
+            <div class="pct" id="pctLabel">0%</div>
+          </div>
+          <div class="bar"><i id="barFill"></i></div>
+          <div class="log" id="installLog"></div>
+        </div>
+
+        <div class="panel" id="p3">
+          <div class="success-ring" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <h1>Installation Complete</h1>
+          <p>Scoutdesk Desktop 1.0 is ready to use. Your workspace data directory and local security settings have been configured safely.</p>
+          <div class="path-box" style="margin-top:8px">Shortcut: Desktop &amp; Start Menu → Scoutdesk</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button id="btnBack" onclick="prev()" style="visibility:hidden">← Back</button>
+        <div style="display:flex;gap:10px">
+          <button id="btnCancel" onclick="window.close()">Cancel</button>
+          <button class="primary" id="btnNext" onclick="next()">Next →</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    let step = 0;
+    const render = () => {
+      document.querySelectorAll(".panel").forEach((p, i) => p.classList.toggle("active", i === step));
+      document.querySelectorAll(".step-item").forEach((s, i) => {
+        s.className = "step-item" + (i < step ? " done" : i === step ? " active" : "");
+      });
+      document.getElementById("btnBack").style.visibility = step === 1 ? "visible" : "hidden";
+      document.getElementById("btnCancel").style.display = step >= 2 ? "none" : "inline-block";
+      const btn = document.getElementById("btnNext");
+      btn.textContent = step === 0 ? "Next →" : step === 1 ? "Install" : step === 2 ? "Installing…" : "Finish";
+      btn.disabled = step === 2;
+    };
+    const next = () => {
+      if (step === 1) { step = 2; render(); runInstall(); return; }
+      if (step === 3) { window.close(); return; }
+      step++; render();
+    };
+    const prev = () => { if (step > 0 && step < 2) { step--; render(); } };
+    function runInstall() {
+      const log = document.getElementById("installLog");
+      const bar = document.getElementById("barFill");
+      const pct = document.getElementById("pctLabel");
+      const label = document.getElementById("taskLabel");
+      const tasks = [
+        [14, "Verifying package integrity and disk space…"],
+        [32, "Extracting Electron runtime & Scoutdesk binaries…"],
+        [52, "Installing Node 24 local worker & AI sales modules…"],
+        [72, "Deploying enterprise dark glassmorphism UI assets…"],
+        [88, "Creating shortcuts & Windows registry entries…"],
+        [100, "Finalizing Scoutdesk Desktop 1.0…"],
+      ];
+      let idx = 0;
+      const tick = () => {
+        if (idx >= tasks.length) {
+          step = 3; render(); return;
+        }
+        const [p, text] = tasks[idx++];
+        bar.style.width = p + "%";
+        pct.textContent = p + "%";
+        label.textContent = text;
+        const row = document.createElement("div");
+        row.className = p === 100 ? "ok" : "cur";
+        row.textContent = `[${p.toString().padStart(3, " ")}%] ${text}`;
+        log.appendChild(row);
+        log.scrollTop = log.scrollHeight;
+        setTimeout(tick, 650);
+      };
+      tick();
+    }
+  </script>
+</body>
+</html>

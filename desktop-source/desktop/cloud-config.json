@@ -1,0 +1,7 @@
+{
+  "apiBase": "http://127.0.0.1:4901/api/v1",
+  "portalUrl": "http://localhost:3000/portal",
+  "channel": "stable",
+  "validateIntervalMinutes": 15,
+  "requestTimeoutMs": 15000
+}

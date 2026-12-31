@@ -1,0 +1,38 @@
+{
+  "name": "scoutdesk",
+  "version": "1.0.0",
+  "description": "Scoutdesk desktop sales workspace",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 error-policy.test.js alerts.test.js campaign-retry.test.js delivery.test.js diagnostic.test.js editor-recovery.test.js existing.test.js existing-chat.test.js guided.test.js inbox-watch.test.js learning.test.js live-commands.test.js local-first.test.js menu.test.js named.test.js new-contact-send.test.js observed-navigation.test.js open-chat.test.js profile.test.js recovery.test.js reply-recovery.test.js result.test.js saved-opening.test.js screenshots.test.js seven.test.js sweep.test.js typing.test.js upgrade.test.js visual-planner.test.js voice71.test.js test.js",
+    "test:desktop": "node --test desktop/licensing/activation.test.cjs desktop/updates.test.cjs desktop/error-policy.test.cjs",
+    "test:local-first": "node --test local-first.test.js",
+    "start": "node --env-file-if-exists=.env server.js",
+    "build": "esbuild src/main.jsx --bundle --minify --outfile=public/app.js",
+    "dev": "npm run build -- --watch",
+    "pretest": "npm run build",
+    "laravel": "node --env-file-if-exists=.env laravel-start.js"
+  },
+  "keywords": [],
+  "author": "Muhammad Aleem",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "ipaddr.js": "^2.5.0",
+    "mammoth": "^1.13.1",
+    "nodemailer": "^10.6.7",
+    "pdf-parse": "^2.4.5",
+    "playwright": "^1.66.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^9.3.29",
+    "yauzl": "^3.4.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "rcedit": "^5.0.2"
+  }
+}
