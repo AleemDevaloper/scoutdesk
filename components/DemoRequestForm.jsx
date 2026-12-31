@@ -1,8 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { apiRequest, STATIC_PREVIEW } from '../lib/api';
+import Link from '@/Link.jsx';
+import { apiRequest } from '../lib/api';
 import { FALLBACK_PLANS } from '../lib/content';
 import { Icon } from './icons';
 import { Notice } from './ui';
@@ -37,10 +37,6 @@ export default function DemoRequestForm() {
   async function submit(event) {
     event.preventDefault();
     setError('');
-    if (STATIC_PREVIEW) {
-      setError('This static website preview is not connected to the Scoutdesk message service, so your demo request was not sent.');
-      return;
-    }
     if (!validate()) return;
     setState('submitting');
     const planName = FALLBACK_PLANS.find((item) => item.code === form.plan)?.name;
@@ -96,12 +92,11 @@ export default function DemoRequestForm() {
 
   return (
     <form className="contact-form" onSubmit={submit} noValidate>
-      {STATIC_PREVIEW ? <Notice tone="info">This static website preview is not connected to the Scoutdesk message service, so this form cannot send demo requests here.</Notice> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
       <div className="form-row">
         <label className={`field ${errors.name ? 'has-error' : ''}`}>
           <span className="field-label">Full name <span className="req">*</span></span>
-          <input type="text" value={form.name} onChange={(event) => update('name', event.target.value)} autoComplete="name" placeholder="Ahmad Raza" required maxLength={120} aria-invalid={Boolean(errors.name)} />
+          <input type="text" value={form.name} onChange={(event) => update('name', event.target.value)} autoComplete="name" placeholder="Ayesha Khan" required maxLength={120} aria-invalid={Boolean(errors.name)} />
           {errors.name ? <span className="field-error">{errors.name}</span> : null}
         </label>
         <label className={`field ${errors.email ? 'has-error' : ''}`}>
@@ -153,7 +148,7 @@ export default function DemoRequestForm() {
         <input type="text" tabIndex={-1} autoComplete="off" value={form.website} onChange={(event) => update('website', event.target.value)} />
       </label>
       <div className="contact-form-foot">
-        <p><Icon name="lock" size={15} /> Your details are used only to arrange this demo. See our <Link href="/legal#privacy">Privacy Policy</Link>.</p>
+        <p><Icon name="lock" size={15} /> Your details are used only to arrange this demo. See our <a href="/legal#privacy">Privacy Policy</a>.</p>
         <button type="submit" className="btn btn-primary btn-lg" disabled={state === 'submitting'}>
           {state === 'submitting' ? 'Sending request…' : 'Request my demo'} {state === 'submitting' ? null : <Icon name="send" size={17} />}
         </button>

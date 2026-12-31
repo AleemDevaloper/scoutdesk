@@ -7,7 +7,7 @@ import { apiRequest, rowsOf } from '../../lib/api';
 import { formatDate, titleCase } from '../../lib/format';
 import { errorsFrom, FormError, Pagination, statusTone, TabHeader } from './shared';
 
-export default function CustomersTab({ notify, onUnauthorized, can, orgs, setOrgs }) {
+export default function CustomersTab({ notify, onUnauthorized, can, orgs, setOrgs, isSuperAdmin = false }) {
   const [rows, setRows] = useState(orgs || []);
   const [meta, setMeta] = useState({ page: 1, lastPage: 1, total: orgs?.length || 0 });
   const [loading, setLoading] = useState(true);
@@ -20,6 +20,8 @@ export default function CustomersTab({ notify, onUnauthorized, can, orgs, setOrg
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState('');
   const [fieldErrors, setFieldErrors] = useState({});
+  const [createOpen, setCreateOpen] = useState(false);
+  const [createForm, setCreateForm] = useState({ organization_name: '', owner_name: '', email: '', password: '', password_confirmation: '' });
 
   const load = useCallback(async (targetPage = page, term = query) => {
     setLoading(true);
@@ -76,10 +78,37 @@ export default function CustomersTab({ notify, onUnauthorized, can, orgs, setOrg
     }
   }
 
+  function updateCreate(key, value) {
+    setCreateForm((current) => ({ ...current, [key]: value }));
+    if (fieldErrors[key]) setFieldErrors((current) => ({ ...current, [key]: undefined }));
+  }
+
+  async function submitCreate(event) {
+    event.preventDefault();
+    setBusy(true); setFormError(''); setFieldErrors({});
+    try {
+      await apiRequest('/admin/organizations', { method: 'POST', body: {
+        ...createForm,
+        organization_name: createForm.organization_name.trim(),
+        owner_name: createForm.owner_name.trim(),
+        email: createForm.email.trim(),
+      } });
+      setCreateOpen(false);
+      setCreateForm({ organization_name: '', owner_name: '', email: '', password: '', password_confirmation: '' });
+      notify('success', 'Customer organisation and owner account created. The owner can now sign in to the customer portal.');
+      await load(1, '');
+    } catch (err) {
+      if (err?.status === 401) { onUnauthorized(); return; }
+      setFormError(err.message || 'Could not create the customer account.');
+      setFieldErrors(errorsFrom(err));
+    } finally { setBusy(false); }
+  }
+
   return (
     <div className="admin-tab">
       <TabHeader eyebrow="Customers" title="Organisations" subtitle="Every customer organisation with its member and licence counts. Suspending an organisation blocks new licences and demos; existing records are preserved.">
         <button type="button" className="btn btn-secondary btn-sm" onClick={() => load(page, query)} disabled={loading}><Icon name="refresh" size={15} /> Refresh</button>
+        {isSuperAdmin && can('customers.manage') ? <button type="button" className="btn btn-primary btn-sm" onClick={() => { setFormError(''); setFieldErrors({}); setCreateOpen(true); }}><Icon name="plus" size={15} /> Add customer</button> : null}
       </TabHeader>
 
       <form className="admin-search" onSubmit={submitSearch}>
@@ -123,6 +152,17 @@ export default function CustomersTab({ notify, onUnauthorized, can, orgs, setOrg
         )}
         <Pagination page={meta.page} lastPage={meta.lastPage} total={meta.total} onPage={(next) => setPage(next)} busy={loading} />
       </div>
+
+      <Modal open={createOpen} onClose={() => { if (!busy) setCreateOpen(false); }} title="Add customer" subtitle="Create the organisation and its first owner account together." dismissible={!busy} footer={<><button type="button" className="btn btn-secondary" onClick={() => setCreateOpen(false)} disabled={busy}>Cancel</button><button type="submit" form="create-customer-form" className="btn btn-primary" disabled={busy}>{busy ? 'Creating…' : 'Create customer'}</button></>}>
+        <form id="create-customer-form" onSubmit={submitCreate} noValidate className="admin-form">
+          {formError ? <Notice tone="danger">{formError}</Notice> : null}
+          <Field label="Organisation name" required><input value={createForm.organization_name} onChange={(event) => updateCreate('organization_name', event.target.value)} maxLength={180} autoComplete="organization" aria-invalid={Boolean(fieldErrors.organization_name)} /></Field><FormError>{fieldErrors.organization_name}</FormError>
+          <Field label="Customer owner name" required><input value={createForm.owner_name} onChange={(event) => updateCreate('owner_name', event.target.value)} maxLength={160} autoComplete="name" aria-invalid={Boolean(fieldErrors.owner_name)} /></Field><FormError>{fieldErrors.owner_name}</FormError>
+          <Field label="Login email" required><input type="email" value={createForm.email} onChange={(event) => updateCreate('email', event.target.value)} maxLength={254} autoComplete="email" aria-invalid={Boolean(fieldErrors.email)} /></Field><FormError>{fieldErrors.email}</FormError>
+          <Field label="Initial password" required hint="At least 12 characters. Share it with the customer through a secure channel."><input type="password" value={createForm.password} onChange={(event) => updateCreate('password', event.target.value)} autoComplete="new-password" minLength={12} aria-invalid={Boolean(fieldErrors.password)} /></Field><FormError>{fieldErrors.password}</FormError>
+          <Field label="Confirm password" required><input type="password" value={createForm.password_confirmation} onChange={(event) => updateCreate('password_confirmation', event.target.value)} autoComplete="new-password" aria-invalid={Boolean(fieldErrors.password_confirmation)} /></Field><FormError>{fieldErrors.password_confirmation}</FormError>
+        </form>
+      </Modal>
 
       <Modal
         open={Boolean(target)}

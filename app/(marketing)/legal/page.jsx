@@ -1,13 +1,9 @@
-import Link from 'next/link';
+import Link from '@/Link.jsx';
 import PageHero from '../../../components/PageHero';
 import Reveal from '../../../components/Reveal';
 import { Icon } from '../../../components/icons';
 import { LEGAL_SECTIONS } from '../../../lib/content';
 
-export const metadata = {
-  title: 'Legal centre — Terms, privacy, acceptable use, billing and refunds',
-  description: 'Scoutdesk legal centre: terms of service, acceptable use policy, subscription and billing terms, refund policy, privacy policy, data processing, security disclosure and cookies.',
-};
 
 function Block({ block }) {
   const [type, value] = block;

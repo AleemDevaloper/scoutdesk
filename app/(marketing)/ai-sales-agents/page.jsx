@@ -1,14 +1,10 @@
-import Link from 'next/link';
+import Link from '@/Link.jsx';
 import PageHero from '../../../components/PageHero';
 import Reveal from '../../../components/Reveal';
 import SectionHead from '../../../components/SectionHead';
 import CtaBand from '../../../components/CtaBand';
 import { Icon } from '../../../components/icons';
 
-export const metadata = {
-  title: 'AI sales agents — Grounded in your business training, routed through a secure gateway',
-  description: 'Scoutdesk AI sales agents answer WhatsApp conversations from your approved business training. Provider credentials stay encrypted in the Scoutdesk API vault; prompts and replies stay local.',
-};
 
 const STEPS = [
   { icon: 'book', title: '1 · Train once, approve every lesson', text: 'Add your company identity, offer, pricing guidance, tone and objection handling. Nothing is used until you mark the lesson approved.' },

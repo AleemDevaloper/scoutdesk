@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/Link.jsx';
 import { API_BASE } from '../lib/api';
 import { FALLBACK_PLANS, PLAN_COPY, FEATURE_LABELS } from '../lib/content';
 import { compactNumber, money } from '../lib/format';

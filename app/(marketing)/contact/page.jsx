@@ -1,14 +1,10 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
+import Link from '@/Link.jsx';
 import PageHero from '../../../components/PageHero';
 import ContactForm from '../../../components/ContactForm';
 import Reveal from '../../../components/Reveal';
 import { Icon } from '../../../components/icons';
 
-export const metadata = {
-  title: 'Contact — Sales, support, privacy and security',
-  description: 'Contact the Scoutdesk team about plans and demos, product support, partnerships, privacy requests or security reports. Messages are delivered directly to our team.',
-};
 
 const REASONS = [
   { icon: 'card', title: 'Plans, pricing & demos', text: 'Not sure which plan fits or want a custom demo length? Tell us about your workflow.', topic: 'sales', action: 'Ask sales' },

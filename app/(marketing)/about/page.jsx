@@ -1,14 +1,10 @@
-import Link from 'next/link';
+import Link from '@/Link.jsx';
 import PageHero from '../../../components/PageHero';
 import Reveal from '../../../components/Reveal';
 import SectionHead from '../../../components/SectionHead';
 import CtaBand from '../../../components/CtaBand';
 import { Icon } from '../../../components/icons';
 
-export const metadata = {
-  title: 'About Scoutdesk — Local-first software for people who sell in conversations',
-  description: 'Scoutdesk is independent Windows sales software built by Muhammad Aleem. Read why we believe customer records belong on your PC and how we are shipping the commercial platform in the open.',
-};
 
 const PRINCIPLES = [
   { icon: 'hardDrive', title: 'Your records belong to you', text: 'Customer data stays readable on a machine you control. A lapsed subscription or an internet outage should never hold your records hostage.' },
@@ -54,7 +50,7 @@ export default function AboutPage() {
                 <div><dt>Product</dt><dd>Scoutdesk desktop 1.0</dd></div>
                 <div><dt>Platform</dt><dd>Windows 10 &amp; 11 x64</dd></div>
                 <div><dt>Architecture</dt><dd>Local-first SQLite workspace</dd></div>
-                <div><dt>Cloud layer</dt><dd>Laravel API + Next.js portals</dd></div>
+                <div><dt>Cloud layer</dt><dd>Laravel API + React portals</dd></div>
                 <div><dt>Company</dt><dd>Independent · Zylvoo, Pakistan</dd></div>
                 <div><dt>Affiliation</dt><dd>Unaffiliated with WhatsApp or Meta</dd></div>
               </dl>

@@ -1,8 +1,11 @@
-node_modules/
+﻿node_modules/
+dist/
 .next/
 out/
-.env.local
 .env
+.env.*
+!.env.example
 *.log
 .DS_Store
-
+Scoutdesk-Setup-x64.exe
+Scoutdesk-1.0-Setup.exe

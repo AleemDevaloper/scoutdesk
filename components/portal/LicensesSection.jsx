@@ -95,7 +95,7 @@ export default function LicensesSection({ orgData, refreshOrg, setTab, onUnautho
             <p>Download Scoutdesk for Windows, open the activation wizard and sign in with this account — or paste a one-time licence key. The device registers its own key pair; the private key is protected with Windows DPAPI and never leaves the PC.</p>
           </div>
         </div>
-        <button type="button" className="btn btn-secondary" onClick={() => setTab('downloads')}>Go to downloads <Icon name="download" size={16} /></button>
+        <a className="btn btn-secondary" href="/download">Download Windows app <Icon name="download" size={16} /></a>
       </div>
     </section>
   );

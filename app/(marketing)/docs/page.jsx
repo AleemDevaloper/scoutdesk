@@ -1,14 +1,10 @@
-import Link from 'next/link';
+import Link from '@/Link.jsx';
 import PageHero from '../../../components/PageHero';
 import Reveal from '../../../components/Reveal';
 import SectionHead from '../../../components/SectionHead';
 import CtaBand from '../../../components/CtaBand';
 import { Icon } from '../../../components/icons';
 
-export const metadata = {
-  title: 'Documentation — Install, activation, local data, backups and AI gateway',
-  description: 'Scoutdesk documentation: verify and install the Windows app, activate with a licence key or demo, understand signed leases and offline grace, find your local data, back up and restore, and use the customer portal.',
-};
 
 const TOPICS = [
   { id: 'start', icon: 'book', title: 'Getting started', lead: 'Install, activate and open your workspace.' },
@@ -31,7 +27,7 @@ const ACTIVATION = [
   ['Sign in with your Scoutdesk account', 'Enter your customer account email and password. Scoutdesk authenticates, registers this PC as a device on your licence, verifies your subscription and retrieves a signed lease. Administrator accounts cannot activate the desktop app.'],
   ['Activate with a licence key', 'Paste the licence key from your portal. The app registers this PC’s public key, signs a one-time challenge and receives a signed lease. The private key stays on this PC, protected by Windows DPAPI.'],
   ['Start a guided demo', 'If your verified organisation is eligible, Scoutdesk requests a time-boxed demo licence from the API and activates this device against it.'],
-  ['Request access', 'Contact Scoutdesk. A Super Admin creates your portal account, assigns it to an organisation and provides your sign-in credentials.'],
+  ['Request access', 'Create a customer account and organisation, verify your email, then return to the wizard and sign in.'],
 ];
 
 const DATA_POINTS = [
@@ -136,7 +132,7 @@ export default function DocsPage() {
             <h2 id="portal">Customer portal</h2>
             <p>Sign in at <Link href="/portal" className="text-link">/portal</Link> to manage your organisation. The portal sections are:</p>
             <div className="docs-portal-grid">
-              {[['Dashboard', 'Plan, licence and device summary at a glance.'], ['My organisation', 'Organisation profile, team members and roles.'], ['Subscription', 'Renew, upgrade or change interval; view expiry.'], ['Licences', 'Licence status and plan.'], ['Devices', 'See activated PCs and deactivate a device.'], ['Downloads', 'Time-limited download links for approved releases.'], ['Usage & billing', 'AI token consumption, invoices and checkout or renewal.'], ['Support & security', 'Open support requests, sessions and password controls.']].map(([title, text]) => (
+              {[['Dashboard', 'Plan, licence and device summary at a glance.'], ['My organisation', 'Organisation profile, team members and roles.'], ['Subscription', 'Renew, upgrade or change interval; view expiry.'], ['Licences', 'Licence status and plan.'], ['Devices', 'See activated PCs and deactivate a device.'], ['Usage & billing', 'AI token consumption, invoices and checkout or renewal.'], ['Support & security', 'Open support requests, sessions and password controls.']].map(([title, text]) => (
                 <div key={title} className="docs-portal-item"><b>{title}</b><p>{text}</p></div>
               ))}
             </div>

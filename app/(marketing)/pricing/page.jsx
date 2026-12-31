@@ -1,4 +1,5 @@
-import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import Link from '@/Link.jsx';
 import PageHero from '../../../components/PageHero';
 import PricingCards from '../../../components/PricingCards';
 import Reveal from '../../../components/Reveal';
@@ -10,10 +11,6 @@ import { getPublicPlans } from '../../../lib/api';
 import { FALLBACK_PLANS, PLAN_COPY } from '../../../lib/content';
 import { compactNumber } from '../../../lib/format';
 
-export const metadata = {
-  title: 'Pricing — Simple monthly and annual plans with a guided demo',
-  description: 'Compare Scoutdesk plans: monthly and annual billing, team and device limits, AI token allowances and offline grace. Start with a guided demo.',
-};
 
 const ORDER = ['solo', 'team', 'scale'];
 
@@ -72,8 +69,14 @@ function ComparisonTable({ plans }) {
   );
 }
 
-export default async function PricingPage() {
-  const { plans, live, checkout } = await getPublicPlans();
+export default function PricingPage() {
+  const [catalog, setCatalog] = useState({ plans: [], live: false, checkout: { online_checkout: false, gateways: [] } });
+  useEffect(() => {
+    let active = true;
+    getPublicPlans().then((value) => { if (active) setCatalog(value); });
+    return () => { active = false; };
+  }, []);
+  const { plans, live, checkout } = catalog;
   const ordered = ORDER.map((code) => plans.find((plan) => plan.code === code)).filter(Boolean);
   const showPlans = ordered.length ? ordered : FALLBACK_PLANS;
 
@@ -128,7 +131,7 @@ export default async function PricingPage() {
       <CtaBand
         eyebrow="Try before you decide"
         title="Start with a guided demo — no card required."
-        text="Request access from Scoutdesk. A Super Admin provisions your portal account and can help start a time-boxed demo."
+        text="Request access, verify your email, and request a time-boxed demo from the customer portal."
         primary={{ href: '/contact', label: 'Request access' }}
         secondary={{ href: '/contact?topic=sales', label: 'Talk to sales' }}
       />

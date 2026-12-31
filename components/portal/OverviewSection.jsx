@@ -1,19 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/Link.jsx';
 import { Icon } from '../icons';
 import { Notice, Pill } from '../ui';
 import { apiRequest } from '../../lib/api';
 import { compactNumber, daysLeft, formatInterval, formatDate, statusTone, titleCase } from './shared';
 
 const QUICK_LINKS = [
-  { id: 'licenses', label: 'Licences', icon: 'key', text: 'See licence status, limits and expiry dates.' },
   { id: 'devices', label: 'Devices', icon: 'monitor', text: 'See activated PCs and deactivate lost or replaced devices.' },
-  { id: 'downloads', label: 'Downloads', icon: 'download', text: 'Get the latest approved Windows installer and verify its checksum.' },
-  { id: 'support', label: 'Chat support', icon: 'message', text: 'Chat directly with the Scoutdesk team and read their replies.' },
-  { id: 'subscription', label: 'Subscription', icon: 'card', text: 'Compare plans, start a guided demo or manage your billing term.' },
-  { id: 'security', label: 'Security', icon: 'shield', text: 'Review your profile, active sessions and recent account activity.' },
+  { id: 'api', label: 'AI assignment', icon: 'sparkles', text: 'Review the AI provider, models and monthly allowance assigned to you.' },
+  { id: 'billing', label: 'Billing', icon: 'card', text: 'Renew, switch plans or complete a pending transfer.' },
+  { id: 'invoices', label: 'Invoices', icon: 'fileText', text: 'Download-ready invoice history with payment references.' },
+  { id: 'support', label: 'Support', icon: 'lifeBuoy', text: 'Open a ticket and read replies from the Scoutdesk team.' },
 ];
 
 export default function OverviewSection({ orgData, canManage, refreshOrg, setTab, me, flash, onUnauthorized, showKey }) {
@@ -28,7 +27,7 @@ export default function OverviewSection({ orgData, canManage, refreshOrg, setTab
   const activeLicenses = licenses.filter((license) => ['active', 'trialing'].includes(license.status));
   const activeTrial = trial && trial.status === 'active' && trial.ends_at && new Date(trial.ends_at).getTime() > Date.now() ? trial : null;
   const deviceLimit = Number(limits.devices ?? activeLicenses[0]?.max_devices ?? 0);
-  const seatsUsed = Number(counts.members ?? 0);
+  const seatsUsed = Number(counts.members ?? 0) + Number(counts.pending_invitations ?? 0);
 
   async function requestTrial() {
     setTrialBusy(true);
@@ -82,6 +81,7 @@ export default function OverviewSection({ orgData, canManage, refreshOrg, setTab
           <span className="dash-stat-icon teal"><Icon name="users" size={20} /></span>
           <small>Team seats</small>
           <b>{counts.members ?? 0}{limits.users ? ` / ${limits.users}` : ''}</b>
+          <span>{counts.pending_invitations ?? 0} pending invitation{counts.pending_invitations === 1 ? '' : 's'}</span>
         </div>
       </div>
 
@@ -144,8 +144,8 @@ export default function OverviewSection({ orgData, canManage, refreshOrg, setTab
               </dl>
               {subscription.grace_ends_at ? <Notice tone="warn">Your subscription is in its grace period until {formatDate(subscription.grace_ends_at, { time: true })}.</Notice> : null}
               <div className="dash-card-actions">
-                <button type="button" className="btn btn-primary btn-sm" onClick={() => setTab('subscription')}>Manage subscription</button>
-                <button type="button" className="btn btn-secondary btn-sm" onClick={() => setTab('support')}>Chat with support</button>
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => setTab('billing')}>Renew or change plan</button>
+                {canManage ? <button type="button" className="btn btn-secondary btn-sm" onClick={() => setTab('invoices')}>View invoices</button> : null}
               </div>
             </>
           ) : (

@@ -1,21 +1,15 @@
-import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import Link from '@/Link.jsx';
 import PageHero from '../../../components/PageHero';
 import Reveal from '../../../components/Reveal';
 import SectionHead from '../../../components/SectionHead';
 import CtaBand from '../../../components/CtaBand';
 import { CopyButton } from '../../../components/ui';
 import { Icon } from '../../../components/icons';
-import { getLatestPublicRelease } from '../../../lib/release';
+import { getLatestPublicRelease, staticRelease } from '../../../lib/release';
 import { RELEASE_NOTES } from '../../../lib/content';
 
-// Live servers read the latest approved release per request (the release lookup uses a
-// `no-store` fetch, which keeps this page dynamic). The static export (GitHub Pages) uses a
-// cached fetch and bakes the release metadata at build time.
 
-export const metadata = {
-  title: 'Download Scoutdesk for Windows — Size, checksum, release notes and install guide',
-  description: 'Download the latest approved Scoutdesk Setup for Windows 10 and 11 (64-bit). Verify the exact file size and SHA-256 checksum, read the release notes and follow the install and activation steps.',
-};
 
 const REQUIREMENTS = [
   { icon: 'monitor', title: 'Windows 10 or 11', text: '64-bit desktop edition. Windows Server and ARM devices are not supported.' },
@@ -24,8 +18,14 @@ const REQUIREMENTS = [
   { icon: 'user', title: 'An active desktop session', text: 'Sleep or sign-out pauses background monitoring. Scoutdesk runs in the tray while you are signed in.' },
 ];
 
-export default async function DownloadPage() {
-  const { release, live, reason } = await getLatestPublicRelease('stable');
+export default function DownloadPage() {
+  const [releaseState, setReleaseState] = useState(() => ({ release: staticRelease(), live: false, reason: 'loading' }));
+  useEffect(() => {
+    let active = true;
+    getLatestPublicRelease('stable').then((value) => { if (active) setReleaseState(value); });
+    return () => { active = false; };
+  }, []);
+  const { release, live, reason } = releaseState;
   const filename = release.filename;
   const hashCmd = `Get-FileHash .\\${filename} -Algorithm SHA256`;
   const signedLabel = release.signed ? 'Publisher-signed' : release.signatureStatus === 'invalid' ? 'Signature invalid' : 'Not signed';

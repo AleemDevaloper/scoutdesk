@@ -1,13 +1,9 @@
-import Link from 'next/link';
+import Link from '@/Link.jsx';
 import PageHero from '../../../components/PageHero';
 import Reveal from '../../../components/Reveal';
 import DemoRequestForm from '../../../components/DemoRequestForm';
 import { Icon } from '../../../components/icons';
 
-export const metadata = {
-  title: 'Book a demo — See Scoutdesk on your own WhatsApp workflow',
-  description: 'Request a guided Scoutdesk demo. Tell us about your team and workflow, and our team will reply with demo slots, a time-boxed demo licence and setup help for your Windows PC.',
-};
 
 const STEPS = [
   { icon: 'send', title: 'Send this request', text: 'Share your team size, plan interest and preferred time. It reaches the Scoutdesk team directly.' },

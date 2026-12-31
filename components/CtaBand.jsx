@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/Link.jsx';
 import { Icon } from './icons';
 import Reveal from './Reveal';
 

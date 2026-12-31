@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { apiRequest, STATIC_PREVIEW } from '../lib/api';
+import { useSearchParams } from '@/navigation.js';
+import { apiRequest } from '../lib/api';
 import { CONTACT_TOPICS, FALLBACK_PLANS } from '../lib/content';
 import { Icon } from './icons';
 import { Notice } from './ui';
@@ -51,10 +50,6 @@ export default function ContactForm() {
   async function submit(event) {
     event.preventDefault();
     setError('');
-    if (STATIC_PREVIEW) {
-      setError('This static website preview is not connected to the Scoutdesk message service, so your message was not sent.');
-      return;
-    }
     if (!validate()) return;
     setState('submitting');
     try {
@@ -97,13 +92,12 @@ export default function ContactForm() {
 
   return (
     <form className="contact-form" onSubmit={submit} noValidate>
-      {STATIC_PREVIEW ? <Notice tone="info">This static website preview is not connected to the Scoutdesk message service, so this form cannot send messages here.</Notice> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
       {plan ? <div className="contact-plan-note"><Icon name="card" size={17} /><span>Asking about the <b>{plan}</b> plan. We&apos;ll include current pricing and limits in our reply.</span></div> : null}
       <div className="form-row">
         <label className={`field ${fieldErrors.name ? 'has-error' : ''}`}>
           <span className="field-label">Full name <span className="req">*</span></span>
-          <input type="text" value={form.name} onChange={(event) => update('name', event.target.value)} autoComplete="name" placeholder="Ali Khan" required maxLength={120} aria-invalid={Boolean(fieldErrors.name)} />
+          <input type="text" value={form.name} onChange={(event) => update('name', event.target.value)} autoComplete="name" placeholder="Ayesha Khan" required maxLength={120} aria-invalid={Boolean(fieldErrors.name)} />
           {fieldErrors.name ? <span className="field-error">{fieldErrors.name}</span> : null}
         </label>
         <label className={`field ${fieldErrors.email ? 'has-error' : ''}`}>
@@ -134,7 +128,7 @@ export default function ContactForm() {
         <input type="text" tabIndex={-1} autoComplete="off" value={form.website} onChange={(event) => update('website', event.target.value)} />
       </label>
       <div className="contact-form-foot">
-        <p><Icon name="lock" size={15} /> We use your details only to answer this enquiry. See our <Link href="/legal#privacy">Privacy Policy</Link>.</p>
+        <p><Icon name="lock" size={15} /> We use your details only to answer this enquiry. See our <a href="/legal#privacy">Privacy Policy</a>.</p>
         <button type="submit" className="btn btn-primary btn-lg" disabled={state === 'submitting'}>
           {state === 'submitting' ? 'Sending…' : 'Send message'} {state === 'submitting' ? null : <Icon name="send" size={17} />}
         </button>

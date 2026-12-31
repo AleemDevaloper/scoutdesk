@@ -1,13 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import Link from '@/Link.jsx';
+import { useRouter } from '@/navigation.js';
 import Brand from './Brand';
 import AdminConsole from './admin/AdminConsole';
 import { Icon } from './icons';
-import { Field, Notice, PageSpinner } from './ui';
-import { apiRequest, clearSession, getAccessToken, logoutSession, setSession, STATIC_PREVIEW } from '../lib/api';
+import { Field, Notice, PageSpinner, PasswordInput } from './ui';
+import { apiRequest, clearSession, getAccessToken, logoutSession, setSession } from '../lib/api';
 
 export default function SuperAdminApp() {
   const router = useRouter();
@@ -128,20 +128,6 @@ export default function SuperAdminApp() {
         </aside>
 
         <div className="admin-auth-main">
-          {STATIC_PREVIEW ? (
-            <div className="admin-login-card admin-login-static">
-              <div className="admin-login-icon"><Icon name="shield" size={26} /></div>
-              <span className="eyebrow">Super Admin console</span>
-              <h2>Console not connected here</h2>
-              <p>This copy of the Scoutdesk website is served as a static frontend. The Super Admin console needs the Scoutdesk licensing service, which is not connected to this preview.</p>
-              <Notice tone="info">Administrator sign-in works on a connected Scoutdesk portal deployment, not on the static website mirror.</Notice>
-              <Link href="/" className="btn btn-primary btn-lg btn-block">Back to website</Link>
-              <div className="admin-login-foot">
-                <span><Icon name="lock" size={14} /> Static website preview</span>
-                <Link href="/portal">Customer portal</Link>
-              </div>
-            </div>
-          ) : (
           <form className="admin-login-card" onSubmit={handleLogin} noValidate>
             <div className="admin-login-icon"><Icon name="shield" size={26} /></div>
             <span className="eyebrow">Super Admin console</span>
@@ -153,7 +139,7 @@ export default function SuperAdminApp() {
               <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="username" placeholder="admin@yourdomain.com" autoFocus />
             </Field>
             <Field label="Password" required>
-              <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" placeholder="Your password" />
+              <PasswordInput value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="current-password" placeholder="Your password" />
             </Field>
             <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in to console'} {busy ? null : <Icon name="arrow" size={17} />}</button>
             <div className="admin-login-foot">
@@ -161,7 +147,6 @@ export default function SuperAdminApp() {
               <Link href="/portal">Customer sign in</Link>
             </div>
           </form>
-          )}
         </div>
       </div>
     </div>

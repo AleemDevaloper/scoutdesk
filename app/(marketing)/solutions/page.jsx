@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/Link.jsx';
 import PageHero from '../../../components/PageHero';
 import Reveal from '../../../components/Reveal';
 import SectionHead from '../../../components/SectionHead';
@@ -6,10 +6,6 @@ import CtaBand from '../../../components/CtaBand';
 import { Icon } from '../../../components/icons';
 import { SOLUTIONS } from '../../../lib/content';
 
-export const metadata = {
-  title: 'Solutions — For solo sellers, small teams and lead-gen agencies',
-  description: 'See how solo founders, small sales teams, lead-generation agencies and chat-first service businesses use Scoutdesk to follow up faster while keeping customer data local.',
-};
 
 const NOT_FIT = [
   { title: 'You want to blast purchased lists', text: 'Scoutdesk is built around consent and reviewed lists. Unsolicited bulk messaging is not supported.' },

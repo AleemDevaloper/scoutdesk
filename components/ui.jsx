@@ -135,6 +135,25 @@ export function Field({ label, hint, required, children, className = '' }) {
   );
 }
 
+export function PasswordInput(props) {
+  const [visible, setVisible] = useState(false);
+  return (
+    <span className="password-input-wrap">
+      <input {...props} type={visible ? 'text' : 'password'} />
+      <button
+        type="button"
+        className="password-toggle"
+        onClick={() => setVisible((current) => !current)}
+        aria-label={visible ? 'Hide password' : 'Show password'}
+        aria-pressed={visible}
+        title={visible ? 'Hide password' : 'Show password'}
+      >
+        <Icon name={visible ? 'eyeOff' : 'eye'} size={18} />
+      </button>
+    </span>
+  );
+}
+
 export function PageSpinner({ label = 'Loading…' }) {
   return (
     <div className="loading-block" role="status" aria-live="polite">

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/Link.jsx';
 import { Icon } from '../icons';
 import { EmptyState, Modal, Notice, Pill } from '../ui';
 import { apiRequest } from '../../lib/api';

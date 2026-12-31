@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import Link from '@/Link.jsx';
+import { usePathname } from '@/navigation.js';
 import Brand from './Brand';
 import { Icon } from './icons';
 

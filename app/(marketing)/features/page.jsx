@@ -1,14 +1,10 @@
-import Link from 'next/link';
+import Link from '@/Link.jsx';
 import PageHero from '../../../components/PageHero';
 import Reveal from '../../../components/Reveal';
 import CtaBand from '../../../components/CtaBand';
 import { Icon } from '../../../components/icons';
 import { FEATURE_DEEP_DIVES } from '../../../lib/content';
 
-export const metadata = {
-  title: 'Features — Research, WhatsApp inbox, grounded AI and guardrailed campaigns',
-  description: 'Explore every surface of the Scoutdesk 1.0 Windows workspace: lead research, an always-on WhatsApp inbox, business-grounded AI, guardrailed campaigns, team access and local backups.',
-};
 
 function FeatureVisual({ id }) {
   if (id === 'research') {
@@ -84,7 +80,7 @@ function FeatureVisual({ id }) {
     return (
       <div className="fv-card fv-team">
         <div className="fv-head"><b>Local workspace access</b><span className="pill pill-indigo">Owner managed</span></div>
-        {[['MA', 'Muhammad A.', 'Owner', 'Full workspace control'], ['AK', 'Ali K.', 'Sales', 'Leads, inbox, follow-ups'], ['UR', 'Usman R.', 'Outreach', 'Campaigns & activity'], ['AT', 'Arsalan T.', 'Trainer', 'Business training']].map(([init, name, role, scope]) => (
+        {[['MA', 'Muhammad A.', 'Owner', 'Full workspace control'], ['SK', 'Sana K.', 'Sales', 'Leads, inbox, follow-ups'], ['UR', 'Usman R.', 'Outreach', 'Campaigns & activity'], ['HB', 'Hina B.', 'Trainer', 'Business training']].map(([init, name, role, scope]) => (
           <div className="fv-member" key={name}><span className="fv-avatar">{init}</span><div><b>{name}</b><small>{scope}</small></div><span className="pill pill-neutral">{role}</span></div>
         ))}
         <div className="fv-foot"><Icon name="lock" size={14} /> Salted scrypt password hashes · local action log</div>

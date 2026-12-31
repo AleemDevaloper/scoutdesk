@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/Link.jsx';
 import PageHero from '../../../components/PageHero';
 import Reveal from '../../../components/Reveal';
 import SectionHead from '../../../components/SectionHead';
@@ -6,10 +6,6 @@ import CtaBand from '../../../components/CtaBand';
 import { Icon } from '../../../components/icons';
 import { RELEASE_NOTES, RESOURCES_GUIDES } from '../../../lib/content';
 
-export const metadata = {
-  title: 'Resources — Field guides and release notes',
-  description: 'Practical Scoutdesk guides for a calmer WhatsApp inbox, consent-first outbound and understanding local-first data. Plus 1.0 release notes.',
-};
 
 const QUICK_LINKS = [
   { icon: 'download', title: 'Install Scoutdesk 1.0', text: 'Download, checksum and install guide', href: '/download' },

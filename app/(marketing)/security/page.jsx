@@ -1,14 +1,10 @@
-import Link from 'next/link';
+import Link from '@/Link.jsx';
 import PageHero from '../../../components/PageHero';
 import Reveal from '../../../components/Reveal';
 import SectionHead from '../../../components/SectionHead';
 import CtaBand from '../../../components/CtaBand';
 import { Icon } from '../../../components/icons';
 
-export const metadata = {
-  title: 'Security & trust — Local-first data, layered cloud controls and honest limitations',
-  description: 'How Scoutdesk protects your workspace and cloud account: local SQLite data, hashed passwords, short-lived tokens, role-based administrator access, encrypted provider secrets, audit logs and responsible disclosure.',
-};
 
 const LOCAL = [
   ['Leads, contacts & customer records', 'Stored only in your local SQLite workspace on your Windows PC.'],

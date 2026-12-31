@@ -1,14 +1,10 @@
-import Link from 'next/link';
+import Link from '@/Link.jsx';
 import PageHero from '../../../components/PageHero';
 import Reveal from '../../../components/Reveal';
 import SectionHead from '../../../components/SectionHead';
 import CtaBand from '../../../components/CtaBand';
 import { Icon } from '../../../components/icons';
 
-export const metadata = {
-  title: 'WhatsApp automation — An always-on, guardrailed inbox for your sales conversations',
-  description: 'Scoutdesk watches eligible WhatsApp Web conversations while your Windows PC is active, drafts grounded replies, hands over to a person on triggers, and keeps every message in your local workspace.',
-};
 
 const PILLARS = [
   { icon: 'inbox', title: 'Always-on inbox in the tray', text: 'Close the main window and Scoutdesk keeps watching eligible WhatsApp Web chats from the system tray while your PC is awake. Quitting from the tray stops the worker.' },

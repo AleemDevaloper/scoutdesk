@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/Link.jsx';
 import ProductMockup from '../../components/ProductMockup';
 import PricingCards from '../../components/PricingCards';
 import Reveal from '../../components/Reveal';

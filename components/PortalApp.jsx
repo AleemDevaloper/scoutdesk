@@ -1,12 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import Link from '@/Link.jsx';
+import { useRouter, useSearchParams } from '@/navigation.js';
 import Brand from './Brand';
+import NotificationBell from './NotificationBell';
 import { Icon } from './icons';
-import { Field, KeyReveal, Notice, PageSpinner } from './ui';
-import { apiRequest, clearSession, getAccessToken, logoutSession, setSession, STATIC_PREVIEW } from '../lib/api';
+import { Field, KeyReveal, Notice, PageSpinner, PasswordInput } from './ui';
+import { apiRequest, clearSession, getAccessToken, logoutSession, setSession } from '../lib/api';
 import { FALLBACK_PLANS, PLAN_COPY } from '../lib/content';
 import { initials, titleCase } from '../lib/format';
 import { usePortalResource } from './portal/shared';
@@ -16,8 +17,12 @@ import TeamSection from './portal/TeamSection';
 import SubscriptionSection from './portal/SubscriptionSection';
 import LicensesSection from './portal/LicensesSection';
 import DevicesSection from './portal/DevicesSection';
-import DownloadsSection from './portal/DownloadsSection';
-import ChatSupportSection from './portal/ChatSupportSection';
+import UsageSection from './portal/UsageSection';
+import ApiAssignmentSection from './portal/ApiAssignmentSection';
+import BillingSection from './portal/BillingSection';
+import InvoicesSection from './portal/InvoicesSection';
+import NotificationsSection from './portal/NotificationsSection';
+import SupportSection from './portal/SupportSection';
 import SecuritySection from './portal/SecuritySection';
 
 function errorsFrom(err) {
@@ -41,7 +46,6 @@ function AuthShell({ children, footer }) {
         <Brand />
         <div className="portal-auth-toplinks">
           <Link href="/">Back to website</Link>
-          <Link href="/download">Download</Link>
           <Link href="/contact">Help</Link>
         </div>
       </div>
@@ -102,7 +106,7 @@ function LoginForm({ initialEmail = '', notice = '', onSubmit }) {
       <div className="auth-card-head">
         <span className="eyebrow">Welcome back</span>
         <h2>Sign in to your portal</h2>
-          <p>Use the email address and password provided by Scoutdesk. Administrator accounts open the Super Admin console after signing in.</p>
+        <p>Use the email address and password provided by Scoutdesk. Administrator accounts open the Super Admin console after signing in.</p>
       </div>
       {notice ? <Notice tone="success">{notice}</Notice> : null}
       {error ? <Notice tone="danger">{error}</Notice> : null}
@@ -111,7 +115,7 @@ function LoginForm({ initialEmail = '', notice = '', onSubmit }) {
       </Field>
       {fieldErrors.email ? <span className="field-error">{fieldErrors.email}</span> : null}
       <Field label="Password" required>
-        <input type="password" value={password} onChange={(event) => { setPassword(event.target.value); setFieldErrors((c) => ({ ...c, password: undefined })); }} autoComplete="current-password" placeholder="Your password" aria-invalid={Boolean(fieldErrors.password)} />
+        <PasswordInput value={password} onChange={(event) => { setPassword(event.target.value); setFieldErrors((c) => ({ ...c, password: undefined })); }} autoComplete="current-password" placeholder="Your password" aria-invalid={Boolean(fieldErrors.password)} />
       </Field>
       {fieldErrors.password ? <span className="field-error">{fieldErrors.password}</span> : null}
       <div className="auth-row-between">
@@ -119,7 +123,7 @@ function LoginForm({ initialEmail = '', notice = '', onSubmit }) {
         <span className="fine">Need access? Contact Scoutdesk.</span>
       </div>
       <button type="submit" className="btn btn-primary btn-lg btn-block" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'} {busy ? null : <Icon name="arrow" size={17} />}</button>
-      <p className="auth-switch">For your software licence, email, or password, chat directly with customer support from your dashboard internal chatbot.</p>
+      <p className="auth-switch">Customer accounts and passwords are managed by a Scoutdesk Super Admin.</p>
     </form>
   );
 }
@@ -134,8 +138,12 @@ const NAV = [
   { id: 'subscription', label: 'Subscription', icon: 'layers' },
   { id: 'licenses', label: 'Licenses', icon: 'key' },
   { id: 'devices', label: 'Devices', icon: 'monitor' },
-  { id: 'downloads', label: 'Downloads', icon: 'download' },
-  { id: 'support', label: 'Chat support', icon: 'message' },
+  { id: 'usage', label: 'Usage', icon: 'barChart' },
+  { id: 'api', label: 'API assignment', icon: 'sparkles' },
+  { id: 'billing', label: 'Billing', icon: 'card' },
+  { id: 'invoices', label: 'Invoices', icon: 'fileText' },
+  { id: 'notifications', label: 'Notifications', icon: 'inbox' },
+  { id: 'support', label: 'Support', icon: 'lifeBuoy' },
   { id: 'security', label: 'Security', icon: 'shield' },
 ];
 
@@ -143,9 +151,12 @@ const TAB_IDS = new Set(NAV.map((item) => item.id));
 
 function PortalDashboard({ me, onSignOut }) {
   const [tab, setTabState] = useState('overview');
+  const [visitedTabs, setVisitedTabs] = useState(() => new Set(['overview']));
   const [orgId, setOrgId] = useState(me.organizations[0]?.id || '');
   const [notice, setNotice] = useState(null);
   const [unread, setUnread] = useState(0);
+  const [bellItems, setBellItems] = useState([]);
+  const [bellLoading, setBellLoading] = useState(false);
   const [issuedKey, setIssuedKey] = useState(null);
   const [paymentCheck, setPaymentCheck] = useState(null);
   const mounted = useRef(true);
@@ -175,12 +186,16 @@ function PortalDashboard({ me, onSignOut }) {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const requestedTab = params.get('tab');
-    if (requestedTab && TAB_IDS.has(requestedTab)) setTabState(requestedTab);
+    if (requestedTab && TAB_IDS.has(requestedTab)) {
+      setTabState(requestedTab);
+      setVisitedTabs((prev) => (prev.has(requestedTab) ? prev : new Set(prev).add(requestedTab)));
+    }
   }, []);
 
   const setTab = useCallback((next) => {
     if (!TAB_IDS.has(next)) return;
     setTabState(next);
+    setVisitedTabs((prev) => (prev.has(next) ? prev : new Set(prev).add(next)));
     try {
       const params = new URLSearchParams(window.location.search);
       if (next === 'overview') params.delete('tab'); else params.set('tab', next);
@@ -190,29 +205,58 @@ function PortalDashboard({ me, onSignOut }) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  // Unread support-chat badge for the sidebar, refreshed with the organisation summary and chat reads.
+  // Unread notification badge for the sidebar (populated from /portal/organization counts).
   useEffect(() => {
-    if (orgData?.counts) setUnread(Number(orgData.counts.support_unread || 0));
-  }, [orgData?.counts?.support_unread, orgData?.organization?.id]);
-
-  // While the customer is on another portal tab, poll the unread counter so new replies from
-  // Scoutdesk Support show up on the Chat support nav item without a page refresh.
-  useEffect(() => {
-    if (!orgId || tab === 'support') return undefined;
-    let cancelled = false;
-    let timer = null;
-    async function check() {
-      try {
-        const result = await apiRequest('/portal/support/chat', { organizationId: orgId });
-        if (!cancelled) setUnread(Number(result?.data?.unread || 0));
-      } catch (err) {
-        if (err?.status === 401) { onSignOut({ silent: true }); return; }
-      }
-      if (!cancelled) timer = window.setTimeout(check, 20000);
+    if (orgData?.counts?.notifications_unread !== undefined) {
+      setUnread(Number(orgData.counts.notifications_unread) || 0);
     }
-    timer = window.setTimeout(check, 20000);
-    return () => { cancelled = true; if (timer) window.clearTimeout(timer); };
-  }, [orgId, tab, onSignOut]);
+  }, [orgData?.counts?.notifications_unread]);
+
+  const loadBellNotifications = useCallback(async (quiet = false) => {
+    if (!orgId) return;
+    if (!quiet) setBellLoading(true);
+    try {
+      const result = await apiRequest('/portal/notifications', { organizationId: orgId });
+      if (!mounted.current) return;
+      setBellItems(Array.isArray(result?.data) ? result.data : []);
+      if (typeof result?.unread === 'number') setUnread(result.unread);
+    } catch (err) {
+      if (err?.status === 401) onSignOut({ silent: true });
+    } finally {
+      if (mounted.current) setBellLoading(false);
+    }
+  }, [orgId, onSignOut]);
+
+  useEffect(() => {
+    if (!orgId) return undefined;
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') loadBellNotifications(true);
+    }, 60000);
+    return () => window.clearInterval(timer);
+  }, [orgId, loadBellNotifications]);
+
+  async function handleSelectBellItem(item) {
+    if (!item.read) {
+      setBellItems((prev) => prev.map((row) => (row.id === item.id ? { ...row, read: true } : row)));
+      setUnread((prev) => Math.max(0, prev - 1));
+      apiRequest(`/portal/notifications/${item.id}/read`, { method: 'POST', organizationId: orgId, body: {} }).catch(() => {});
+    }
+    if (item.action_url?.startsWith('/portal')) {
+      const nextTab = new URLSearchParams(item.action_url.split('?')[1] || '').get('tab');
+      if (nextTab && TAB_IDS.has(nextTab)) { setTab(nextTab); return; }
+    }
+    setTab('notifications');
+  }
+
+  async function handleMarkAllBellRead() {
+    setBellItems((prev) => prev.map((row) => ({ ...row, read: true })));
+    setUnread(0);
+    try {
+      await apiRequest('/portal/notifications/read-all', { method: 'POST', organizationId: orgId, body: {} });
+    } catch (err) {
+      if (err?.status === 401) onSignOut({ silent: true });
+    }
+  }
 
   // Hosted checkout return: ask the server to verify with the provider. A browser redirect alone never settles.
   useEffect(() => {
@@ -221,7 +265,7 @@ function PortalDashboard({ me, onSignOut }) {
     const paymentId = params.get('payment_id');
     if (!paymentId) return;
     paymentChecked.current = true;
-    setTabState('subscription');
+    setTabState('billing');
     (async () => {
       setPaymentCheck({ status: 'checking' });
       try {
@@ -240,7 +284,7 @@ function PortalDashboard({ me, onSignOut }) {
         try {
           const next = new URLSearchParams(window.location.search);
           next.delete('payment_id');
-          next.set('tab', 'subscription');
+          next.set('tab', 'billing');
           window.history.replaceState(null, '', `${window.location.pathname}?${next.toString()}`);
         } catch { /* ignore */ }
       }
@@ -254,6 +298,7 @@ function PortalDashboard({ me, onSignOut }) {
   function switchOrg(nextId) {
     setOrgId(nextId);
     setUnread(0);
+    setVisitedTabs(new Set([tab]));
   }
 
   if (!orgId) {
@@ -280,7 +325,15 @@ function PortalDashboard({ me, onSignOut }) {
             <span className="dash-surface">Customer portal</span>
           </div>
           <div className="dash-header-right">
-            <Link href="/download" className="dash-head-link"><Icon name="download" size={16} /> Download app</Link>
+            <NotificationBell
+              items={bellItems}
+              unread={unread}
+              loading={bellLoading}
+              onOpen={() => loadBellNotifications(bellItems.length > 0)}
+              onSelectItem={handleSelectBellItem}
+              onMarkAllRead={handleMarkAllBellRead}
+              onViewAll={() => setTab('notifications')}
+            />
             <span className="dash-user">
               <span className="dash-avatar">{initials(me.user.name)}</span>
               <span><b>{me.user.name}</b><small>{me.user.email}</small></span>
@@ -305,15 +358,15 @@ function PortalDashboard({ me, onSignOut }) {
             {NAV.map((item) => (
               <button key={item.id} type="button" className={`dash-nav-item ${tab === item.id ? 'is-active' : ''}`} onClick={() => setTab(item.id)} aria-current={tab === item.id ? 'page' : undefined}>
                 <Icon name={item.icon} size={18} /> <span>{item.label}</span>
-                {item.id === 'support' && unread > 0 ? <em>{unread}</em> : null}
+                {item.id === 'notifications' && unread > 0 ? <em>{unread}</em> : null}
               </button>
             ))}
           </nav>
           <div className="dash-side-help">
             <span className="icon-tile soft"><Icon name="lifeBuoy" size={19} /></span>
             <b>Need a hand?</b>
-            <p>Questions about activation, billing or your plan? Chat directly with our team from Chat support.</p>
-            <button type="button" className="link-btn text-link" onClick={() => setTab('support')}>Open chat <Icon name="arrow" size={14} /></button>
+            <p>Questions about activation, billing or your plan? Open a ticket from the Support section.</p>
+            <button type="button" className="link-btn text-link" onClick={() => setTab('support')}>Go to support <Icon name="arrow" size={14} /></button>
           </div>
         </aside>
 
@@ -328,15 +381,19 @@ function PortalDashboard({ me, onSignOut }) {
             </div>
           ) : null}
 
-          {orgData && tab === 'overview' ? <OverviewSection {...common} canManage={canManage} setTab={setTab} me={me} showKey={showKey} /> : null}
-          {orgData && tab === 'organization' ? <OrganizationSection {...common} me={me} /> : null}
-          {orgData && tab === 'team' ? <TeamSection {...common} canManage={canManage} /> : null}
-          {orgData && tab === 'subscription' ? <SubscriptionSection {...common} canManage={canManage} showKey={showKey} /> : null}
-          {orgData && tab === 'licenses' ? <LicensesSection {...common} setTab={setTab} /> : null}
-          {orgData && tab === 'devices' ? <DevicesSection {...common} canManage={canManage} /> : null}
-          {orgData && tab === 'downloads' ? <DownloadsSection {...common} /> : null}
-          {orgData && tab === 'support' ? <ChatSupportSection {...common} onUnreadChange={setUnread} /> : null}
-          {orgData && tab === 'security' ? <SecuritySection {...common} me={me} onSignOut={onSignOut} setTab={setTab} /> : null}
+          {orgData && (tab === 'overview' || visitedTabs.has('overview')) ? <div hidden={tab !== 'overview'}><OverviewSection {...common} canManage={canManage} setTab={setTab} me={me} showKey={showKey} /></div> : null}
+          {orgData && (tab === 'organization' || visitedTabs.has('organization')) ? <div hidden={tab !== 'organization'}><OrganizationSection {...common} me={me} /></div> : null}
+          {orgData && (tab === 'team' || visitedTabs.has('team')) ? <div hidden={tab !== 'team'}><TeamSection {...common} canManage={canManage} /></div> : null}
+          {orgData && (tab === 'subscription' || visitedTabs.has('subscription')) ? <div hidden={tab !== 'subscription'}><SubscriptionSection {...common} canManage={canManage} showKey={showKey} /></div> : null}
+          {orgData && (tab === 'licenses' || visitedTabs.has('licenses')) ? <div hidden={tab !== 'licenses'}><LicensesSection {...common} setTab={setTab} /></div> : null}
+          {orgData && (tab === 'devices' || visitedTabs.has('devices')) ? <div hidden={tab !== 'devices'}><DevicesSection {...common} canManage={canManage} /></div> : null}
+          {orgData && (tab === 'usage' || visitedTabs.has('usage')) ? <div hidden={tab !== 'usage'}><UsageSection {...common} /></div> : null}
+          {orgData && (tab === 'api' || visitedTabs.has('api')) ? <div hidden={tab !== 'api'}><ApiAssignmentSection {...common} setTab={setTab} /></div> : null}
+          {orgData && (tab === 'billing' || visitedTabs.has('billing')) ? <div hidden={tab !== 'billing'}><BillingSection {...common} canManage={canManage} setTab={setTab} /></div> : null}
+          {orgData && (tab === 'invoices' || visitedTabs.has('invoices')) ? <div hidden={tab !== 'invoices'}><InvoicesSection {...common} setTab={setTab} /></div> : null}
+          {orgData && (tab === 'notifications' || visitedTabs.has('notifications')) ? <div hidden={tab !== 'notifications'}><NotificationsSection {...common} onUnreadChange={setUnread} setTab={setTab} /></div> : null}
+          {orgData && (tab === 'support' || visitedTabs.has('support')) ? <div hidden={tab !== 'support'}><SupportSection {...common} /></div> : null}
+          {orgData && (tab === 'security' || visitedTabs.has('security')) ? <div hidden={tab !== 'security'}><SecuritySection {...common} me={me} onSignOut={onSignOut} setTab={setTab} /></div> : null}
         </div>
       </div>
 
@@ -406,30 +463,11 @@ export default function PortalApp() {
     await loadProfile();
   }
 
-  async function handleSignOut({ silent = false } = {}) {
+  const handleSignOut = useCallback(async ({ silent = false } = {}) => {
     if (!silent) await logoutSession(); else clearSession();
     setMe(null);
     setLoginNotice(silent ? 'Your session expired. Please sign in again.' : 'You have been signed out.');
-  }
-
-  if (STATIC_PREVIEW) {
-    return (
-      <AuthShell>
-        <div className="auth-card">
-          <div className="auth-card-head">
-            <span className="eyebrow">Static website preview</span>
-            <h2>Portal sign-in is not connected here</h2>
-            <p>This copy of the Scoutdesk website is served as a static frontend. Product pages, pricing and the Windows download work here, but the customer portal needs the Scoutdesk account service, which is not connected to this preview.</p>
-          </div>
-          <Notice tone="info">Already using Scoutdesk on Windows? Open the customer portal from your own Scoutdesk installation, or download the app to get started.</Notice>
-          <div className="auth-preview-actions">
-            <Link href="/download" className="btn btn-primary btn-lg btn-block">Download for Windows <Icon name="arrow" size={17} /></Link>
-            <Link href="/" className="btn btn-secondary btn-lg btn-block">Back to website</Link>
-          </div>
-        </div>
-      </AuthShell>
-    );
-  }
+  }, []);
 
   if (booting) {
     return <div className="portal-boot"><PageSpinner label="Checking your session…" /></div>;
