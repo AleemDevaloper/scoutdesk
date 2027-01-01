@@ -672,7 +672,7 @@ function App() {
                           }
                         />
                       </svg>
-                      {p}
+                      <span className="navItemLabel">{p}</span>
                       {i === 11 && data.due > 0
                         ? " · " + data.due + " due"
                         : ""}

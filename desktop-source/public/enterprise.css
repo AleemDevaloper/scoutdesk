@@ -245,6 +245,50 @@ article {
   background: var(--sd-success); box-shadow: 0 0 8px rgba(34, 197, 94, 0.6); margin-right: 6px;
 }
 
+/* Collapsed sidebar: hide the label as a real element and center each glyph
+   against the rail midpoint, independent of inherited button padding or gaps. */
+#navigation.collapsed:not(.expanded) h2 { margin-bottom: 18px !important; }
+#navigation.collapsed:not(.expanded) {
+  scrollbar-width: none !important;
+}
+#navigation.collapsed:not(.expanded)::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+}
+#navigation.collapsed:not(.expanded) .sidebarToggle { justify-self: center; margin-inline: auto !important; }
+#navigation.collapsed:not(.expanded) nav {
+  width: 100% !important;
+  margin-top: 12px !important;
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+#navigation.collapsed:not(.expanded) nav button {
+  position: relative !important;
+  display: block !important;
+  box-sizing: border-box;
+  width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  justify-self: center;
+}
+#navigation.collapsed:not(.expanded) nav button .navItemLabel { display: none !important; }
+#navigation.collapsed:not(.expanded) nav button svg {
+  position: absolute !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: 20px !important;
+  height: 20px !important;
+  margin: 0 !important;
+  transform: translate(-50%, -50%) !important;
+}
+
 /* ---------- Sticky Header ---------- */
 body main > header {
   background: rgba(29, 44, 67, 0.9) !important;
